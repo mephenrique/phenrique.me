@@ -290,7 +290,7 @@ export default defineConfig({
             changed: { value: { base: "{colors.ochre.600}", _dark: "{colors.ochre.400}" } },
           },
 
-          /** Fixed identity colours used by the brutils wordmark. */
+          /** Fixed identity colours used by the br-toolkit wordmark. */
           brand: {
             govbr: {
               blue: { value: "{colors.govbr.blue}" },
