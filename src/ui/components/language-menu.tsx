@@ -1,7 +1,8 @@
-import { Menu as BaseMenu } from "@base-ui/react/menu";
+import { GlassMenu, GlassMenuItem, GlassMenuPopup, GlassMenuTrigger, GlassScene } from "@moerat/liquid-glass/react";
+import { useThemePreference } from "./use-theme-preference";
 
 import { css, cx } from "../../../styled-system/css";
-import { flex, hstack } from "../../../styled-system/patterns";
+import { hstack } from "../../../styled-system/patterns";
 
 interface LanguageOption {
   id: string;
@@ -22,6 +23,7 @@ interface LanguageMenuProps {
 function GlobeIcon() {
   return (
     <svg
+      aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
       width="20"
       height="20"
@@ -45,6 +47,7 @@ function GlobeIcon() {
 function CheckIcon() {
   return (
     <svg
+      aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
       width="16"
       height="16"
@@ -63,92 +66,53 @@ function CheckIcon() {
 export default function LanguageMenu(props: LanguageMenuProps) {
   const { align = "end", withLabel = false } = props;
 
-  return (
-    <BaseMenu.Root modal={false}>
-      <BaseMenu.Trigger
-        aria-label={props.menuLabel}
-        className={cx(
-          css({
-            display: "flex",
-            cursor: "pointer",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: "full",
-            color: "text.secondary",
-            background: "none",
-            transition: "color 0.15s ease-in-out",
-            _hover: { color: "text.primary" },
-            "&[data-popup-open]": { color: "text.primary" },
-            _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px" },
-          }),
-          withLabel
-            ? hstack({
-                h: 10,
-                px: 3,
-                gap: 2,
-                fontSize: "sm",
-                fontWeight: "semibold",
-                textTransform: "uppercase",
-                border: "1px solid token(colors.border.subtle)",
-              })
-            : // 40x40 hit area for pointer/touch targets. No negative margins: the
-              // header spaces its groups around the real box.
-              css({ w: 10, h: 10, p: 0, border: "none" }),
-        )}
-      >
-        <GlobeIcon />
-        {withLabel && <span>{props.currentLocale}</span>}
-      </BaseMenu.Trigger>
+  const theme = useThemePreference();
 
-      <BaseMenu.Portal>
-        <BaseMenu.Positioner align={align} sideOffset={12} className={css({ zIndex: 10, outline: "none" })}>
-          <BaseMenu.Popup
-            className={css({
-              m: 0,
-              p: 1,
-              minW: 48,
-              boxShadow: "lg",
-              borderRadius: "xl",
-              border: "1px solid",
-              bgColor: "bg.raised",
-              borderColor: "border.default",
-              outline: "none",
-              transformOrigin: "var(--transform-origin)",
-              transition: "opacity 0.15s ease-out, transform 0.15s ease-out",
-              "&[data-starting-style], &[data-ending-style]": {
-                opacity: 0,
-                transform: "scale(0.95) translateY(-4px)",
-              },
-            })}
-          >
-            {props.languages.map((language) => (
-              <BaseMenu.LinkItem
-                key={language.id}
-                href={language.href}
-                className={flex({
-                  p: 2,
-                  borderRadius: "xl",
-                  alignItems: "center",
-                  color: "text.secondary",
-                  justifyContent: "space-between",
-                  transition: "background-color 0.15s ease-in-out",
-                  _hover: { bg: "bg.hover", cursor: "pointer" },
-                  "&[data-highlighted]": { bg: "bg.hover" },
-                  textDecoration: "none",
-                  outline: "none",
-                  // Arrow keys move real focus between items, and the highlight alone is
-                  // ~1.1:1 against the menu. The ring marks keyboard focus; a pointer
-                  // user still sees only the hover tint.
-                  _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
-                })}
-              >
-                <span className={css({ fontSize: "sm", fontWeight: "medium" })}>{language.name}</span>
-                {language.id === props.currentLocale && <CheckIcon />}
-              </BaseMenu.LinkItem>
-            ))}
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </BaseMenu.Portal>
-    </BaseMenu.Root>
+  return (
+    <GlassScene captureClosest="body" appearance={theme === "system" ? "auto" : theme}>
+      <GlassMenu>
+        <GlassMenuTrigger
+          aria-label={props.menuLabel}
+          className={cx(
+            css({
+              h: 10,
+              cursor: "pointer",
+              _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px" },
+            }),
+            withLabel ? hstack({ px: 3, gap: 2, fontSize: "sm", textTransform: "uppercase" }) : css({ w: 10, p: 0 }),
+          )}
+        >
+          <GlobeIcon />
+          {withLabel && <span>{props.currentLocale}</span>}
+        </GlassMenuTrigger>
+        <GlassMenuPopup
+          aria-label={props.menuLabel}
+          align={align}
+          width={192}
+          className={css({
+            "--lg-menu-font": "400 1rem/1.375 var(--font-geist)",
+            "& [data-lg-menu-content]": { p: 2 },
+          })}
+        >
+          {props.languages.map((language) => (
+            <GlassMenuItem
+              key={language.id}
+              // A fresh document disposes the glass canvas before rendering the translated page.
+              render={<a href={language.href} hrefLang={language.id} lang={language.id} data-astro-reload />}
+              current={language.id === props.currentLocale}
+              detail={language.id === props.currentLocale && <CheckIcon />}
+              className={css({
+                "&[aria-current=page]:not([data-lg-menu-active])": { bg: "transparent!" },
+                px: 4,
+                py: 1,
+                _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
+              })}
+            >
+              {language.name}
+            </GlassMenuItem>
+          ))}
+        </GlassMenuPopup>
+      </GlassMenu>
+    </GlassScene>
   );
 }

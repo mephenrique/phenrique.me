@@ -244,7 +244,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
         <div class={hstack({ gap: 2.5, hideBelow: "sm" })}>
           <!-- Language switcher -->
           <LanguageMenu
-            client:load
+            client:media="(min-width: 640px)"
             currentLocale={lang}
             menuLabel={dict.header["menu-label"]}
             languages={languageOptions}
