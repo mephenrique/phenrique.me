@@ -113,7 +113,12 @@ export default function TopMenu(props: TopMenuProps) {
           align="end"
           className={css({
             "--lg-menu-font": "400 1rem/1.375 var(--font-geist)",
-            "& [data-lg-menu-content]": { p: 2 },
+            "--lg-menu-padding": "token(spacing.2)",
+            "& [data-lg-menu-content]": { p: "var(--lg-menu-padding)" },
+            // The group wrapper puts the final row outside the library's edge selector.
+            '& [data-lg-menu-content] > [role="group"]:last-child > [data-lg-menu-item]:last-child': {
+              borderBottomRadius: "calc(var(--lg-menu-radius) - var(--lg-menu-padding))",
+            },
           })}
         >
           <div role="group" aria-label={menu.language}>
