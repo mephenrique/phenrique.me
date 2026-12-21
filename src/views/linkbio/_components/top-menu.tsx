@@ -135,7 +135,7 @@ export default function TopMenu(props: TopMenuProps) {
               </GlassMenuItem>
             ))}
           </div>
-          <GlassMenuSeparator />
+          <GlassMenuSeparator className={css({ mt: 2, mb: 1, mx: 4 })} />
           <div role="group" aria-label={menu.share}>
             <GlassMenuHeading className={headingClass}>{menu.share}</GlassMenuHeading>
             <GlassMenuItem
