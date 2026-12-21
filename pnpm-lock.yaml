@@ -38,6 +38,9 @@ importers:
       '@comark/react':
         specifier: ^0.6.2
         version: 0.6.2(react@19.3.1)(shiki@4.6.0)
+      '@moerat/liquid-glass':
+        specifier: ^0.1.0
+        version: 0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -1096,6 +1099,17 @@ packages:
     resolution: {integrity: sha512-uwPAhccfFJlsfCxMYTwOdVfOz3xqyj8xYL3zJj8f0pb30tLohnnFPhLuqp4/qoEz8sNxe4SESZedcBojRefIzg==}
     engines: {node: '>=18'}
     hasBin: true
+
+  '@moerat/liquid-glass@0.1.0':
+    resolution: {integrity: sha512-5VzV5LmA+1/Tx1IRSPkoRw7ip8nbbjn8Sg+jqm9Yxst3IATxvWj8+7ZEbUIXh/lShedn+XFl0YvF7N7h8YYFqg==}
+    peerDependencies:
+      react: '>=19.0.0'
+      react-dom: '>=19.0.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@napi-rs/wasm-runtime@1.2.4':
     resolution: {integrity: sha512-AJxoUD2/15ESHbvpcyjU274nsAPLuOtPHCk0vKJM5pj//Fg/B1FXNWjPnXTT9PymCYYiHo4zPj0ZomXBKhoy7g==}
@@ -5170,6 +5184,11 @@ snapshots:
     transitivePeerDependencies:
       - encoding
       - supports-color
+
+  '@moerat/liquid-glass@0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@napi-rs/wasm-runtime@1.2.4(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)':
     dependencies:
