@@ -138,11 +138,18 @@ const lightFavicon = blobBase ? `${blobBase}/me-2.website.webp` : "/images/me-2.
 <script>
   import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
 
-  document.addEventListener("astro:before-swap", (e) =>
-    [...(e as TransitionBeforeSwapEvent).newDocument.head.querySelectorAll("link[as='font']")].forEach((link) =>
-      link.remove(),
-    ),
-  );
+  document.addEventListener("astro:before-swap", (e) => {
+    const newHead = (e as TransitionBeforeSwapEvent).newDocument.head;
+    [...newHead.querySelectorAll("link[as='font']")].forEach((link) => link.remove());
+
+    // `@moerat/liquid-glass` injects `<style data-lg-styles>` once per `document`
+    // (tracked in a module WeakSet). ClientRouter replaces `<head>` on swap,
+    // dropping the tag while keeping the same `document`, so carry it over.
+    const lgStyles = document.head.querySelector("style[data-lg-styles]");
+    if (lgStyles && !newHead.querySelector("style[data-lg-styles]")) {
+      newHead.prepend(lgStyles.cloneNode(true));
+    }
+  });
 </script>
 
 <script is:inline>

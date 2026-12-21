@@ -97,8 +97,7 @@ export default function LanguageMenu(props: LanguageMenuProps) {
           {props.languages.map((language) => (
             <GlassMenuItem
               key={language.id}
-              // A fresh document disposes the glass canvas before rendering the translated page.
-              render={<a href={language.href} hrefLang={language.id} lang={language.id} data-astro-reload />}
+              render={<a href={language.href} hrefLang={language.id} lang={language.id} />}
               current={language.id === props.currentLocale}
               detail={language.id === props.currentLocale && <CheckIcon />}
               className={css({
