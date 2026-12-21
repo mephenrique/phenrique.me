@@ -27,6 +27,7 @@ const { links } = Astro.props;
   {
     links.map((item) => (
       <a
+        data-linkbio-glass-card
         target="_blank"
         rel="noopener noreferrer"
         href={item.link}
@@ -34,15 +35,21 @@ const { links } = Astro.props;
           py: 2,
           px: 4,
           display: "flex",
-          borderRadius: "xl",
+          borderRadius: "16px",
+          position: "relative",
           border: "1px solid",
           alignItems: "center",
           borderColor: "linkbio.border",
           backgroundColor: "linkbio.surface",
+          "&[data-lg-surface]:not([data-lg-fallback])": {
+            backgroundColor: "transparent",
+            borderColor: "transparent",
+          },
           transition: "transform 0.15s ease-in-out",
           _hover: {
             transform: "scale(1.02)",
           },
+          _motionReduce: { transition: "none", _hover: { transform: "none" } },
           _focusVisible: { outline: "2px solid token(colors.linkbio.focus)", outlineOffset: "2px" },
         })}
       >

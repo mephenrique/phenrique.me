@@ -7,6 +7,7 @@ import {
   GlassMenuSeparator,
   GlassMenuTrigger,
   GlassScene,
+  useGlassScene,
 } from "@moerat/liquid-glass/react";
 
 import { css } from "../../../../styled-system/css";
@@ -48,6 +49,22 @@ function HtmlIcon({ className, html }: { className?: string; html: string }) {
   return <span aria-hidden="true" className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
+// Register the Astro-rendered links with the same renderer as the menu.
+function SocialLinkSurfaces() {
+  const scene = useGlassScene();
+
+  React.useEffect(() => {
+    if (!scene) return;
+
+    const surfaces = Array.from(scene.root.querySelectorAll<HTMLAnchorElement>("[data-linkbio-glass-card]"), (link) =>
+      scene.addSurface(link, { material: "regular", smoothing: 1, floating: true }),
+    );
+    return () => surfaces.forEach((surface) => surface.remove());
+  }, [scene]);
+
+  return null;
+}
+
 export default function TopMenu(props: TopMenuProps) {
   const [copied, setCopied] = React.useState(false);
 
@@ -77,6 +94,7 @@ export default function TopMenu(props: TopMenuProps) {
       lang={props.currentLocale}
       className={css({ mb: 6, display: "flex", justifyContent: "flex-end" })}
     >
+      <SocialLinkSurfaces />
       <GlassMenu>
         <GlassMenuTrigger
           aria-label={menuLabel}
