@@ -151,30 +151,6 @@ const lightFavicon = blobBase ? `${blobBase}/me-2.website.webp` : "/images/me-2.
     onScroll();
     animate();
 
-    const lightThemeButton = document.getElementById("light-theme-button");
-    lightThemeButton?.addEventListener("click", () => {
-      localStorage.setItem("theme", "light");
-      toggleTheme(false);
-    });
-
-    const darkThemeButton = document.getElementById("dark-theme-button");
-    darkThemeButton?.addEventListener("click", () => {
-      localStorage.setItem("theme", "dark");
-      toggleTheme(true);
-    });
-
-    const systemThemeButton = document.getElementById("system-theme-button");
-    systemThemeButton?.addEventListener("click", () => {
-      localStorage.setItem("theme", "system");
-      toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
-    });
-
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
-      if (localStorage.theme === "system" || !localStorage.theme) {
-        toggleTheme(event.matches);
-      }
-    });
-
     document.addEventListener("scroll", onScroll);
     onScroll();
   }
@@ -235,9 +211,6 @@ const lightFavicon = blobBase ? `${blobBase}/me-2.website.webp` : "/images/me-2.
     // window.getComputedStyle(css).opacity;
     document.head.removeChild(css);
 
-    if (typeof window.__themeToggleCallback === "function") {
-      window.__themeToggleCallback();
-    }
   }
 
   function preloadTheme() {
@@ -249,6 +222,9 @@ const lightFavicon = blobBase ? `${blobBase}/me-2.website.webp` : "/images/me-2.
       toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
     }
   }
+
+  window.addEventListener("theme-preference-change", preloadTheme);
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", preloadTheme);
 
   document.addEventListener("DOMContentLoaded", () => init());
   document.addEventListener("astro:after-swap", () => init());
