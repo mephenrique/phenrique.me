@@ -4,6 +4,16 @@ allowBuilds:
 
 # Security overrides for transitively pinned packages flagged by `pnpm audit`.
 # Each range covers only the affected versions, so unrelated majors are untouched.
+minimumReleaseAgeExclude:
+  - '@astrojs/internal-helpers@0.14.1'
+  - '@astrojs/markdown-satteri@0.5.1'
+  - '@astrojs/react-renderer@0.1.6'
+  - '@astrojs/react@7.1.11'
+  - '@astrojs/runtime@0.1.5'
+  - '@astrojs/vercel@12.0.3'
+  - '@astrojs/vite-plugin-astro@0.1.8'
+  - astro@7.5.3
+
 overrides:
   browserslist@<4.28.7: ^4.28.7
   next@>=16.0.0 <16.4.5: ^16.4.5

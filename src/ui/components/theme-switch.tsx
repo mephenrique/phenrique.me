@@ -27,7 +27,6 @@ export default function ThemeSwitch({ labels }: { labels: MainDictionary["header
         value={theme}
         onValueChange={selectTheme}
         aria-label={labels.label}
-        labelsInGlass={false}
         segmentRadius="capsule"
         style={{ padding: 4 }}
       >

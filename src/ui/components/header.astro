@@ -188,8 +188,8 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
           }
         </nav>
 
-        <!-- Destinations | preferences -->
-        <span aria-hidden="true" class={css({ w: "1px", h: 4, ml: 5, mr: 2.5, bg: "border.subtle", hideBelow: "sm" })}
+        <!-- Destinations | preferences: 10px ml + 6px link padding = 16px left, matching 16px mr -->
+        <span aria-hidden="true" class={css({ w: "1px", h: 5, ml: 2.5, mr: 4, bg: "border.subtle", hideBelow: "sm" })}
         ></span>
 
         <!-- Mobile controls -->
@@ -239,9 +239,9 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
           </button>
         </div>
 
-        <!-- Right controls: language menu + theme toggle. The gap matches the
-             divider's `mr`, so the translate glyph sits centred between the two. -->
-        <div class={hstack({ gap: 2.5, hideBelow: "sm" })}>
+        <!-- Right controls: language menu + theme toggle, grouped closer together
+             than their distance to the divider. -->
+        <div class={hstack({ gap: 2, hideBelow: "sm" })}>
           <!-- Language switcher -->
           <LanguageMenu
             client:media="(min-width: 640px)"
