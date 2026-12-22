@@ -626,6 +626,10 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             smoothing: 1,
             radius: GLASS_RADIUS,
             adaptive: false,
+            // Keep the open menu's canvas when the panel collapses. Otherwise the canvas is resized
+            // after the collapse, and iOS can show the bar's new picture stretched over the old,
+            // taller box: glass hanging below the header.
+            steady: true,
           });
           revealGlass(activeScene);
         } else {
