@@ -22,6 +22,6 @@ export interface ProseDictionary {
   "aside-label": string;
   /** Label for the link under the prose that returns to the top of the page. */
   "top-label": string;
-  /** Table of contents: the rail's accessible name and label, and the mobile sheet's title. */
+  /** Table of contents: its accessible name, and the panel's title. */
   "toc-label": string;
 }

@@ -260,17 +260,6 @@ Ratios are measured against `bg.code`, the code panel, in the corresponding them
 
 **Adding a role.** Add it here and in `panda.config.ts`, bind its `--shiki-token-*` variable in `global.css`, then run the check. Never paste a Shiki theme's hex values into a component or a theme file; they are invisible to both themes and to the check.
 
-### `sheet.*` — iOS-style bottom sheet
-
-| Token               | Light                | Dark                    |
-| ------------------- | -------------------- | ----------------------- |
-| `sheet.bg`          | `paper.200`          | `graphite.900`          |
-| `sheet.group`       | `paper.50`           | `graphite.850`          |
-| `sheet.groupActive` | `paper.300`          | `graphite.800`          |
-| `sheet.grabber`     | `rgba(10,10,10,.18)` | `rgba(255,255,255,.22)` |
-
-The invariant: **the group card is always lighter than the backdrop it sits on**, in both themes. Row separators use `border.hairline`.
-
 ### `tint.*` — content classification
 
 Eighteen tokens, six matched sets:
@@ -367,10 +356,6 @@ Shadow tokens under `shadows.elevation.*`, each carrying its own dark variant.
 | -------------------------- | ------------------------------------------------- |
 | `elevation.pill`           | header pill once scrolled or with the menu open   |
 | `elevation.avatar`         | hairline ring around the header avatar            |
-| `elevation.sheet`          | side sheet (left / right / top)                   |
-| `elevation.sheetBottom`    | bottom sheet — hairline top edge plus upward cast |
-| `elevation.control`        | circular control lifted off a sheet surface       |
-| `elevation.controlPressed` | that control settled while held                   |
 
 The light-mode shadows are cool-tinted ambient casts. In dark mode that tint is invisible against the canvas, so each dark variant substitutes a deeper black cast **plus a hairline rim of light** — the rim is what actually reads as lift on a dark ground.
 
@@ -487,11 +472,11 @@ It takes two shapes, split by a single media query, `(min-width: 80rem) and (hov
 | Where                               | Shape                                                                                               | Component           |
 | :---------------------------------- | :-------------------------------------------------------------------------------------------------- | :------------------ |
 | Wide screen, real pointer           | A glass capsule of ticks at the viewport's left edge; a click springs it open into a panel of links | `toc/toc-rail.tsx`  |
-| Everything else, touch of any width | A floating pill naming the current section, opening a bottom sheet                                  | `toc/toc-sheet.tsx` |
+| Everything else, touch of any width | A floating glass pill naming the current section; a tap springs it open into the same panel         | `toc/toc-pill.tsx`  |
 
 The rail sits at the viewport edge, not in the article's gutter, because the gutter is the `wide` track that tables and figures break out into. Ticks are `border.strong`, an `h3` half the length of an `h2`; the current section's tick lengthens and turns `accent.default`, and the panel repeats it as a 2px bar beside the title. The panel is a nonmodal popover, not a menu, because its rows are navigation: they stay links in the tab order, and Escape, a click outside or tabbing away closes it. It is liquid-glass's `GlassPopover` with `replaceTrigger`, so the capsule morphs into the panel. npm's 0.1.0 does not have that component, so the library is installed from `vendor/`, built from commit `b9844c3`; go back to the npm package once a release includes it.
 
-The pill is the header's pill in miniature — `bg.overlay` behind a blur, `elevation.pill` — with a progress ring in `accent.default` over `bg.track`. It only appears once the reader is inside the article, and it is hydrated with `client:media` on the inverse query, so wide pointer screens never load it.
+The pill is the same glass, with a progress ring in `accent.default` over `bg.track`. Both open the one panel in `toc/toc-panel.tsx`; on a coarse pointer its rows grow to 44px and its text to 16px. It only appears once the reader is inside the article, and it is hydrated with `client:media` on the inverse query, so wide pointer screens never load it.
 
 Neither lists a way back up: `Back to top` is a plain `#main` fragment link that `back-to-top.astro` renders under the prose at the end of every long-form page. Nothing scripts the scroll: the browser animates it through `scroll-behavior`, drops to an instant jump under reduced motion, and carries the sequential focus point with it.
 

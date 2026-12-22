@@ -52,7 +52,7 @@ Full documentation: **[`docs/design-system.md`](docs/design-system.md)**, publis
 Two layers, and only the second is public API:
 
 - **Layer 1 — raw palette** (`theme.extend.tokens.colors`): `paper`, `graphite`, `cobalt`, the editorial tints (`sage`, `moss`, `sky`, `periwinkle`, `clay`, `ochre`), `signal` and `code` (syntax hues). Never referenced from a component.
-- **Layer 2 — semantic roles** (`theme.extend.semanticTokens.colors`): `bg.*`, `text.*`, `border.*`, `accent.*`, `status.*`, `syntax.*`, `sheet.*`, `tint.*`, `linkbio.*`. Each carries a `{ base, _dark }` pair. **This is what components write.**
+- **Layer 2 — semantic roles** (`theme.extend.semanticTokens.colors`): `bg.*`, `text.*`, `border.*`, `accent.*`, `status.*`, `syntax.*`, `tint.*`, `linkbio.*`. Each carries a `{ base, _dark }` pair. **This is what components write.**
 
 ```ts
 // ✅ semantic role — carries both themes
