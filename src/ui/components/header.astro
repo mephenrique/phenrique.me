@@ -266,7 +266,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
           pb: 0,
         })}
       >
-        <div class={css({ overflow: "hidden" })}>
+        <div id="mobile-menu-content" class={css({ overflow: "hidden" })}>
           <!-- Mobile nav grid -->
           <nav
             class={css({
@@ -385,8 +385,23 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     opacity: 1;
   }
 
+  /* The links and theme switch leave before the glass does: closing fades them
+     quickly while the script holds the glass (`GLASS_HOLD_MS`), so text is never
+     left floating without its panel. Opening waits for the glass to arrive. */
+  #mobile-menu-content {
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+
+  #header-pill[data-open="true"] #mobile-menu-content {
+    opacity: 1;
+    transition: opacity 200ms ease-out 180ms;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    #header-pill > [data-lg-canvas] {
+    #header-pill > [data-lg-canvas],
+    #mobile-menu-content,
+    #header-pill[data-open="true"] #mobile-menu-content {
       transition: none;
     }
   }
@@ -487,6 +502,11 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
 <script>
   import { createGlassScene, type GlassScene, type GlassSurfaceHandle } from "@moerat/liquid-glass";
 
+  /** How long the glass outlasts the start of a closing menu: its contents fade first (120ms). */
+  const GLASS_HOLD_MS = 160;
+  /** The canvas's 350ms opacity transition, plus a frame. */
+  const GLASS_FADE_MS = 370;
+
   let cleanupHeaderGlass: (() => void) | null = null;
 
   function readAppearance(): "light" | "dark" | "auto" {
@@ -504,6 +524,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     let scene: GlassScene | null = null;
     let surface: GlassSurfaceHandle | null = null;
     let stopAnim: (() => void) | null = null;
+    let hideTimer: number | null = null;
     let removeTimer: number | null = null;
     let revealSeq = 0;
     let wasOpen = headerPill.dataset.open === "true";
@@ -545,6 +566,13 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       });
     }
 
+    function hideGlass() {
+      if (!headerPill) return;
+      hideTimer = null;
+      revealSeq += 1;
+      headerPill.dataset.glassVisible = "false";
+    }
+
     function sync() {
       if (!headerPill) return;
       const isScrolled = document.documentElement.classList.contains("scrolled");
@@ -553,6 +581,10 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       const openChanged = isOpen !== wasOpen;
       wasOpen = isOpen;
 
+      if (hideTimer !== null) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
       if (removeTimer !== null) {
         window.clearTimeout(removeTimer);
         removeTimer = null;
@@ -577,16 +609,17 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
         }
         if (openChanged) trackTransition();
       } else if (surface) {
-        revealSeq += 1;
-        headerPill.dataset.glassVisible = "false";
-
         if (openChanged) {
-          // Keep the glass while the mobile menu collapses, fading out as it closes.
+          // Hold the glass until the menu's contents have faded, then let it go as the
+          // panel finishes collapsing.
           surface.update({ radius: "capsule" });
           trackTransition();
+          hideTimer = window.setTimeout(hideGlass, GLASS_HOLD_MS);
+        } else {
+          hideGlass();
         }
 
-        const delay = 370;
+        const delay = GLASS_FADE_MS + (openChanged ? GLASS_HOLD_MS : 0);
         removeTimer = window.setTimeout(() => {
           removeTimer = null;
           if (!document.documentElement.classList.contains("scrolled") && headerPill.dataset.open !== "true") {
@@ -611,6 +644,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     sync();
 
     cleanupHeaderGlass = () => {
+      if (hideTimer !== null) window.clearTimeout(hideTimer);
       if (removeTimer !== null) window.clearTimeout(removeTimer);
       stopAnim?.();
       rootObserver.disconnect();
