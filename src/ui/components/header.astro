@@ -5,7 +5,6 @@ import { flex, hstack, vstack } from "../../../styled-system/patterns";
 import type { MainDictionary } from "../../i18n/main/en.ts";
 import { languages } from "../../utils/constants.ts";
 import { localeSwitchHref, type Alternates, type Locale } from "../../utils/i18n-routes.ts";
-import ThemeMenu from "./theme-menu";
 import ThemeSwitch from "./theme-switch";
 import LanguageMenu from "./language-menu";
 import MobileLanguageSheet from "./mobile-language-sheet";
@@ -59,12 +58,14 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     transition: "transform 0.3s ease",
   })}
 >
-  <header class={css({ w: "full", px: { base: 5, md: 0 } })}>
+  <header class={css({ w: "full", px: { base: 5, sm: 4 } })}>
     <div
-      class={flex({
-        mx: "auto",
-        w: { base: "full", sm: "fit-content" },
+      class={css({
+        w: "full",
+        display: { base: "flex", sm: "grid" },
+        gridTemplateColumns: { sm: "1fr auto 1fr" },
         alignItems: "center",
+        gap: { sm: 3 },
       })}
     >
       <div
@@ -72,6 +73,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
         data-open="false"
         class={vstack({
           position: "relative",
+          gridColumn: { sm: 2 },
           alignItems: "stretch",
           w: { base: "full", sm: "fit-content" },
           // Background and blur are applied from the global style block below so
@@ -188,20 +190,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             })
           }
         </nav>
-
-        <!-- Destinations | preferences. Flat buttons on the pill's own surface: the
-             pill is the header's only glass, so all of it appears on scroll as one. -->
-        <span aria-hidden="true" class={css({ w: "1px", h: 4, ml: 2, mr: 2, bg: "border.subtle", hideBelow: "sm" })}
-        ></span>
-        <div class={hstack({ gap: 0.5, hideBelow: "sm", flexShrink: 0 })}>
-          <LanguageMenu
-            client:media="(min-width: 640px)"
-            currentLocale={lang}
-            menuLabel={dict.header["menu-label"]}
-            languages={languageOptions}
-          />
-          <ThemeMenu client:media="(min-width: 640px)" labels={dict.header.theme} />
-        </div>
 
         <!-- Mobile controls -->
         <div class={hstack({ hideFrom: "sm", ml: "auto", gap: 2 })}>
@@ -338,11 +326,22 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
               pb: 6,
             })}
           >
-            <ThemeSwitch client:media="(width < 640px)" labels={dict.header.theme} />
+            <ThemeSwitch client:media="(width < 640px)" labels={dict.header.theme} embedded />
           </div>
         </div>
       </div>
     </div>
+
+      <!-- Desktop preferences: pinned to the far right of the viewport as standalone glass controls. -->
+      <div class={hstack({ gridColumn: { sm: 3 }, justifySelf: "end", gap: 2, hideBelow: "sm", flexShrink: 0 })}>
+        <LanguageMenu
+          client:media="(min-width: 640px)"
+          currentLocale={lang}
+          menuLabel={dict.header["menu-label"]}
+          languages={languageOptions}
+        />
+        <ThemeSwitch client:media="(min-width: 640px)" labels={dict.header.theme} />
+      </div>
     </div>
   </header>
 </div>
@@ -430,8 +429,8 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       scrollTimeout = setTimeout(function () {
         const currentScrollY = window.scrollY;
         const diff = Math.abs(currentScrollY - lastScrollY);
-        // The language and theme panels hang from this header, so it stays while one is open.
-        const isPanelOpen = headerRow.querySelector('[aria-haspopup="menu"][aria-expanded="true"]') !== null;
+        // The language panel hangs from this header, so it stays while open.
+        const isPanelOpen = headerWrapper.querySelector('[aria-haspopup="menu"][aria-expanded="true"]') !== null;
         if (currentScrollY > lastScrollY && diff > 50 && !isPanelOpen) {
           headerWrapper.style.transform = "translateY(-5rem)";
           headerWrapper.dataset.hidden = "true";
