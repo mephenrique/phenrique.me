@@ -384,17 +384,39 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     opacity: 1;
   }
 
-  /* The links and theme switch leave before the glass does: closing fades them
-     quickly while the script holds the glass (`GLASS_HOLD_MS`), so text is never
-     left floating without its panel. Opening waits for the glass to arrive. */
+  /* Opening, the panel grows, the glass arrives once it is nearly full height, and
+     the links follow. */
   #mobile-menu-content {
     opacity: 0;
-    transition: opacity 120ms ease-out;
+    transition: opacity 100ms ease-out;
   }
 
   #header-pill[data-open="true"] #mobile-menu-content {
     opacity: 1;
     transition: opacity 200ms ease-out 180ms;
+  }
+
+  /* Closing plays that backwards: the links go first, then the glass dissolves while the
+     panel is still tall, and the rest of the collapse is not seen. Glass that outlasts it
+     flattens into a bar before it disappears. On a scrolled page the glass stays, and the
+     panel folds back into the bar. The script holds `data-closing` for the collapse. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* `ease`, the opening curve, reversed. */
+    #header-pill[data-closing] :is(#mobile-menu, #header-row) {
+      transition-timing-function: cubic-bezier(0.75, 0, 0.75, 0.9);
+    }
+
+    #header-pill[data-closing] > [data-lg-canvas] {
+      transition: opacity 180ms cubic-bezier(0.6, 0, 0.9, 0.6);
+    }
+
+    /* The same for the CSS surface that stands in for the glass. Its blur has to fade too,
+       or the page's text turns sharp behind the links. */
+    #header-pill[data-closing] {
+      transition-property: border-radius, box-shadow, background-color, backdrop-filter;
+      transition-duration: 180ms;
+      transition-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -421,6 +443,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     let lastScrollY = 0;
     let scrollTimeout;
     let isMenuOpen = false;
+    let closingTimeout;
 
     // --- Scroll hide/show ---
     function handleScroll() {
@@ -448,6 +471,8 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     // --- Mobile menu toggle ---
     function openMenu() {
       isMenuOpen = true;
+      clearTimeout(closingTimeout);
+      delete headerPill.dataset.closing;
       headerPill.dataset.open = "true";
       mobileMenu.style.display = "grid";
       mobileMenu.style.gridTemplateRows = "1fr";
@@ -462,6 +487,11 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
 
     function closeMenu() {
       isMenuOpen = false;
+      // Before `data-open`, so the fades it starts use the closing timing. Outlasts the 300ms collapse.
+      headerPill.dataset.closing = "";
+      closingTimeout = setTimeout(function () {
+        delete headerPill.dataset.closing;
+      }, 320);
       headerPill.dataset.open = "false";
       mobileMenu.style.gridTemplateRows = "0fr";
       mobileMenu.inert = true;
@@ -501,8 +531,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
 <script>
   import { createGlassScene, type GlassScene, type GlassSurfaceHandle } from "@moerat/liquid-glass";
 
-  /** How long the glass outlasts the start of a closing menu: its contents fade first (120ms). */
-  const GLASS_HOLD_MS = 160;
   /** The canvas's 350ms opacity transition, plus a frame. */
   const GLASS_FADE_MS = 370;
 
@@ -527,7 +555,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     let scene: GlassScene | null = null;
     let surface: GlassSurfaceHandle | null = null;
     let stopAnim: (() => void) | null = null;
-    let hideTimer: number | null = null;
     let removeTimer: number | null = null;
     let revealSeq = 0;
     let wasOpen = headerPill.dataset.open === "true";
@@ -571,7 +598,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
 
     function hideGlass() {
       if (!headerPill) return;
-      hideTimer = null;
       revealSeq += 1;
       headerPill.dataset.glassVisible = "false";
     }
@@ -584,10 +610,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       const openChanged = isOpen !== wasOpen;
       wasOpen = isOpen;
 
-      if (hideTimer !== null) {
-        window.clearTimeout(hideTimer);
-        hideTimer = null;
-      }
       if (removeTimer !== null) {
         window.clearTimeout(removeTimer);
         removeTimer = null;
@@ -610,23 +632,25 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
         }
         if (openChanged) trackTransition();
       } else if (surface) {
-        if (openChanged) {
-          // Hold the glass until the menu's contents have faded, then let it go as the
-          // panel finishes collapsing.
-          trackTransition();
-          hideTimer = window.setTimeout(hideGlass, GLASS_HOLD_MS);
-        } else {
-          hideGlass();
+        hideGlass();
+
+        // Nothing drawn yet (the first frame can take seconds) or no WebGL2: the library is
+        // painting its own CSS stand-in, which would sit there solid until the surface goes.
+        // Drop it now and let the pill's own background fade.
+        if (headerPill.hasAttribute("data-lg-fallback")) {
+          surface.remove();
+          surface = null;
+          return;
         }
 
-        const delay = GLASS_FADE_MS + (openChanged ? GLASS_HOLD_MS : 0);
+        if (openChanged) trackTransition();
         removeTimer = window.setTimeout(() => {
           removeTimer = null;
           if (!document.documentElement.classList.contains("scrolled") && headerPill.dataset.open !== "true") {
             surface?.remove();
             surface = null;
           }
-        }, delay);
+        }, GLASS_FADE_MS);
       }
     }
 
@@ -644,7 +668,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     sync();
 
     cleanupHeaderGlass = () => {
-      if (hideTimer !== null) window.clearTimeout(hideTimer);
       if (removeTimer !== null) window.clearTimeout(removeTimer);
       stopAnim?.();
       rootObserver.disconnect();
