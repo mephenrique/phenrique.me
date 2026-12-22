@@ -60,29 +60,37 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
 >
   <header class={css({ w: "full", px: { base: 5, md: 0 } })}>
     <div
-      id="header-pill"
-      data-open="false"
-      class={vstack({
+      class={flex({
         mx: "auto",
-        alignItems: "stretch",
         w: { base: "full", sm: "fit-content" },
-        // border: "1px solid token(colors.border.default)",
-        // Background and blur are applied from the global style block below so
-        // they can key off `html.scrolled`; the pill is bare at the top of the page.
-        transition: "border-radius 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease",
-        borderRadius: "2rem",
+        alignItems: "center",
+        gap: { base: 0, sm: 2.5 },
       })}
     >
-      <!-- Main header row -->
       <div
-        id="header-row"
-        class={flex({
-          alignItems: "center",
-          py: "8px",
-          px: "12px",
-          transition: "padding 0.3s ease",
+        id="header-pill"
+        data-open="false"
+        class={vstack({
+          position: "relative",
+          alignItems: "stretch",
+          w: { base: "full", sm: "fit-content" },
+          // Background and blur are applied from the global style block below so
+          // they can key off `html.scrolled`; the pill is bare at the top of the page.
+          transition: "border-radius 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease",
+          borderRadius: "2rem",
         })}
       >
+        <!-- Main header row -->
+        <div
+          id="header-row"
+          class={flex({
+            alignItems: "center",
+            py: { base: "8px", sm: "4px" },
+            pl: { base: "12px", sm: "4px" },
+            pr: { base: "12px", sm: "14px" },
+            transition: "padding 0.3s ease",
+          })}
+        >
         <!-- Logo + left separator -->
         <div class={hstack({ gap: 6 })}>
           <a
@@ -90,8 +98,8 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             aria-label={dict.header["home-label"]}
             title={dict.header["home-label"]}
             class={css({
-              h: 10,
-              w: 10,
+              h: { base: 10, sm: 9 },
+              w: { base: 10, sm: 9 },
               display: "block",
               borderRadius: "full",
               border: isHomePage ? "2px solid token(colors.border.accent)" : "2px solid token(colors.bg.canvas)",
@@ -143,7 +151,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
         </div>
 
         <!-- Desktop nav -->
-        <nav class={hstack({ gap: 2, fontSize: "sm", pl: 5, hideBelow: "sm" })}>
+        <nav class={hstack({ gap: 2, fontSize: "sm", pl: 3.5, pr: 1, hideBelow: "sm" })}>
           {
             navLinks.map((link) => {
               const isActive = pathname.includes(link.path);
@@ -187,10 +195,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             })
           }
         </nav>
-
-        <!-- Destinations | preferences: 10px ml + 6px link padding = 16px left, matching 16px mr -->
-        <span aria-hidden="true" class={css({ w: "1px", h: 5, ml: 2.5, mr: 4, bg: "border.subtle", hideBelow: "sm" })}
-        ></span>
 
         <!-- Mobile controls -->
         <div class={hstack({ hideFrom: "sm", ml: "auto", gap: 2 })}>
@@ -237,21 +241,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
                 transform: "translateY(4px)",
               })}></span>
           </button>
-        </div>
-
-        <!-- Right controls: language menu + theme toggle, grouped closer together
-             than their distance to the divider. -->
-        <div class={hstack({ gap: 2, hideBelow: "sm" })}>
-          <!-- Language switcher -->
-          <LanguageMenu
-            client:media="(min-width: 640px)"
-            currentLocale={lang}
-            menuLabel={dict.header["menu-label"]}
-            languages={languageOptions}
-          />
-
-          <!-- Theme toggle -->
-          <ThemeSwitch client:media="(min-width: 640px)" labels={dict.header.theme} />
         </div>
       </div>
 
@@ -333,7 +322,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             }
           </nav>
 
-          <!-- Mobile theme toggle -->
+          <!-- Mobile theme toggle: flat track inside the mobile glass menu (no glass-on-glass) -->
           <div
             class={flex({
               justifyContent: "center",
@@ -342,9 +331,22 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
               pb: 6,
             })}
           >
-            <ThemeSwitch client:media="(width < 640px)" labels={dict.header.theme} />
+            <ThemeSwitch client:media="(width < 640px)" labels={dict.header.theme} embedded />
           </div>
         </div>
+      </div>
+    </div>
+
+      <!-- Desktop sibling glass islands: language menu + theme toggle stay outside
+           `#header-pill` so scrolling never stacks glass on top of glass. -->
+      <div class={hstack({ gap: 2, hideBelow: "sm", flexShrink: 0 })}>
+        <LanguageMenu
+          client:media="(min-width: 640px)"
+          currentLocale={lang}
+          menuLabel={dict.header["menu-label"]}
+          languages={languageOptions}
+        />
+        <ThemeSwitch client:media="(min-width: 640px)" labels={dict.header.theme} />
       </div>
     </div>
   </header>
@@ -353,9 +355,12 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
 <style is:global>
   /* Elevate the header pill while it is on screen and either the page is
      scrolled away from the top (`.scrolled` is toggled on <html> in
-     head.astro) or the mobile menu is open. */
-  html.scrolled #header-wrapper[data-hidden="false"] #header-pill,
-  #header-wrapper[data-hidden="false"] #header-pill[data-open="true"] {
+     head.astro) or the mobile menu is open. Disabled once Liquid Glass renders
+     the surface, and re-enabled if it falls back to CSS. */
+  html.scrolled #header-wrapper[data-hidden="false"] #header-pill:not([data-lg-surface]),
+  #header-wrapper[data-hidden="false"] #header-pill[data-open="true"]:not([data-lg-surface]),
+  html.scrolled #header-wrapper[data-hidden="false"] #header-pill[data-lg-fallback],
+  #header-wrapper[data-hidden="false"] #header-pill[data-open="true"][data-lg-fallback] {
     /* `elevation.pill` already carries its own dark-mode variant, so this one
        declaration covers both themes. */
     box-shadow: var(--shadows-elevation-pill);
@@ -364,13 +369,31 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
   /* The pill only materialises once the page scrolls: at the very top it is
      fully transparent so the header sits directly on the paper canvas. The blur
      is toggled with it rather than left on — a permanent backdrop-filter would
-     smooth the canvas grain into a visibly clean pill-shaped patch. Conditions
-     match the elevation rule above: scrolled away from the top, or the mobile
-     menu open (an open menu needs a solid panel at any scroll position). */
-  html.scrolled #header-pill,
-  #header-pill[data-open="true"] {
+     smooth the canvas grain into a visibly clean pill-shaped patch. When Liquid
+     Glass is active on `#header-pill`, it draws the refraction and frost itself;
+     these rules remain as the pre-hydration and no-WebGL2 fallback. */
+  html.scrolled #header-pill:not([data-lg-surface]),
+  #header-pill[data-open="true"]:not([data-lg-surface]),
+  html.scrolled #header-pill[data-lg-fallback],
+  #header-pill[data-open="true"][data-lg-fallback] {
     background-color: var(--colors-bg-overlay);
     backdrop-filter: blur(16px);
+  }
+
+  /* Fade the Liquid Glass canvas in/out smoothly on scroll and mobile menu toggle. */
+  #header-pill > [data-lg-canvas] {
+    opacity: 0;
+    transition: opacity 350ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  #header-pill[data-glass-visible="true"] > [data-lg-canvas] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #header-pill > [data-lg-canvas] {
+      transition: none;
+    }
   }
 </style>
 
@@ -432,8 +455,8 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       mobileMenu.style.gridTemplateRows = "0fr";
       mobileMenu.inert = true;
       headerPill.style.borderRadius = "2rem";
-      headerRow.style.paddingTop = "7px";
-      headerRow.style.paddingInline = "12px";
+      headerRow.style.paddingTop = "";
+      headerRow.style.paddingInline = "";
       menuToggle.setAttribute("aria-expanded", "false");
       if (menuBarTop !== null) menuBarTop.style.transform = "translateY(-4px)";
       if (menuBarBottom !== null) menuBarBottom.style.transform = "translateY(4px)";
@@ -462,4 +485,150 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
 
   document.addEventListener("DOMContentLoaded", initHeader);
   document.addEventListener("astro:after-swap", initHeader);
+</script>
+
+<script>
+  import { createGlassScene, type GlassScene, type GlassSurfaceHandle } from "@moerat/liquid-glass";
+
+  let cleanupHeaderGlass: (() => void) | null = null;
+
+  function readAppearance(): "light" | "dark" | "auto" {
+    const theme = localStorage.getItem("theme");
+    return theme === "light" || theme === "dark" ? theme : "auto";
+  }
+
+  function initHeaderGlass() {
+    cleanupHeaderGlass?.();
+    cleanupHeaderGlass = null;
+
+    const headerPill = document.getElementById("header-pill");
+    if (!headerPill) return;
+
+    let scene: GlassScene | null = null;
+    let surface: GlassSurfaceHandle | null = null;
+    let stopAnim: (() => void) | null = null;
+    let removeTimer: number | null = null;
+    let revealSeq = 0;
+    let wasOpen = headerPill.dataset.open === "true";
+
+    function ensureScene() {
+      if (!scene) {
+        scene = createGlassScene({
+          root: document.body,
+          material: "regular",
+          tintAmount: "default",
+          appearance: readAppearance(),
+          adaptive: false,
+        });
+      }
+      return scene;
+    }
+
+    function trackTransition() {
+      if (!scene) return;
+      stopAnim?.();
+      const until = performance.now() + 340;
+      stopAnim = scene.animate((now) => now < until);
+    }
+
+    function revealGlass(activeScene: GlassScene) {
+      if (!headerPill) return;
+      const seq = ++revealSeq;
+      const firstFrame = Promise.race([
+        activeScene.drawn(),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 80)),
+      ]);
+      // Commit opacity: 0 on the canvas first, then fade in once the first frame is ready.
+      requestAnimationFrame(() => {
+        void firstFrame.then(() => {
+          if (seq === revealSeq && surface && headerPill) {
+            headerPill.dataset.glassVisible = "true";
+          }
+        });
+      });
+    }
+
+    function sync() {
+      if (!headerPill) return;
+      const isScrolled = document.documentElement.classList.contains("scrolled");
+      const isOpen = headerPill.dataset.open === "true";
+      const isActive = isScrolled || isOpen;
+      const openChanged = isOpen !== wasOpen;
+      wasOpen = isOpen;
+
+      if (removeTimer !== null) {
+        window.clearTimeout(removeTimer);
+        removeTimer = null;
+      }
+
+      if (isActive) {
+        const radius = isOpen ? 30 : ("capsule" as const);
+        if (!surface) {
+          const activeScene = ensureScene();
+          headerPill.dataset.glassVisible = "false";
+          surface = activeScene.addSurface(headerPill, {
+            material: "regular",
+            floating: true,
+            smoothing: 1,
+            radius,
+            adaptive: false,
+          });
+          revealGlass(activeScene);
+        } else {
+          headerPill.dataset.glassVisible = "true";
+          if (openChanged) surface.update({ radius });
+        }
+        if (openChanged) trackTransition();
+      } else if (surface) {
+        revealSeq += 1;
+        headerPill.dataset.glassVisible = "false";
+
+        if (openChanged) {
+          // Keep the glass while the mobile menu collapses, fading out as it closes.
+          surface.update({ radius: "capsule" });
+          trackTransition();
+        }
+
+        const delay = 370;
+        removeTimer = window.setTimeout(() => {
+          removeTimer = null;
+          if (!document.documentElement.classList.contains("scrolled") && headerPill.dataset.open !== "true") {
+            surface?.remove();
+            surface = null;
+          }
+        }, delay);
+      }
+    }
+
+    function onThemeChange() {
+      scene?.configure({ appearance: readAppearance() });
+    }
+
+    const rootObserver = new MutationObserver(sync);
+    rootObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+    const pillObserver = new MutationObserver(sync);
+    pillObserver.observe(headerPill, { attributes: true, attributeFilter: ["data-open"] });
+
+    window.addEventListener("theme-preference-change", onThemeChange);
+    sync();
+
+    cleanupHeaderGlass = () => {
+      if (removeTimer !== null) window.clearTimeout(removeTimer);
+      stopAnim?.();
+      rootObserver.disconnect();
+      pillObserver.disconnect();
+      window.removeEventListener("theme-preference-change", onThemeChange);
+      surface?.remove();
+      surface = null;
+      scene?.destroy();
+      scene = null;
+    };
+  }
+
+  document.addEventListener("astro:before-swap", () => {
+    cleanupHeaderGlass?.();
+    cleanupHeaderGlass = null;
+  });
+  document.addEventListener("astro:page-load", initHeaderGlass);
 </script>

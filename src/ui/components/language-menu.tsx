@@ -75,11 +75,11 @@ export default function LanguageMenu(props: LanguageMenuProps) {
           aria-label={props.menuLabel}
           className={cx(
             css({
-              h: 10,
+              h: 11,
               cursor: "pointer",
               _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px" },
             }),
-            withLabel ? hstack({ px: 3, gap: 2, fontSize: "sm", textTransform: "uppercase" }) : css({ w: 10, p: 0 }),
+            withLabel ? hstack({ px: 3, gap: 2, fontSize: "sm", textTransform: "uppercase" }) : css({ w: 11, p: 0 }),
           )}
         >
           <GlobeIcon />

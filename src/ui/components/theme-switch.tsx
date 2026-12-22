@@ -17,8 +17,66 @@ function selectTheme(value: string) {
   window.dispatchEvent(new Event("theme-preference-change"));
 }
 
-export default function ThemeSwitch({ labels }: { labels: MainDictionary["header"]["theme"] }) {
+export default function ThemeSwitch({
+  labels,
+  embedded = false,
+}: {
+  labels: MainDictionary["header"]["theme"];
+  /** Renders a flat translucent track for use inside an existing glass surface (avoids glass-on-glass). */
+  embedded?: boolean;
+}) {
   const theme = useThemePreference();
+
+  if (embedded) {
+    return (
+      <div
+        role="radiogroup"
+        aria-label={labels.label}
+        className={css({
+          display: "inline-flex",
+          alignItems: "center",
+          p: "4px",
+          borderRadius: "full",
+          bg: "bg.hover",
+          border: "1px solid token(colors.border.subtle)",
+        })}
+      >
+        {themes.map((value) => {
+          const isChecked = theme === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={isChecked}
+              aria-label={labels[value]}
+              title={labels[value]}
+              onClick={() => selectTheme(value)}
+              className={css({
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxSize: "32px",
+                p: 0,
+                borderRadius: "full",
+                cursor: "pointer",
+                color: isChecked ? "text.primary" : "text.muted",
+                bg: isChecked ? "bg.raised" : "transparent",
+                boxShadow: isChecked ? "elevation.avatar" : "none",
+                transition: "color 150ms ease-out, background-color 150ms ease-out",
+                _hover: { color: "text.primary" },
+                _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
+              })}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path fillRule="evenodd" clipRule="evenodd" d={icons[value]} fill="currentColor" />
+              </svg>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <GlassScene captureClosest="body" appearance={theme === "system" ? "auto" : theme}>
@@ -38,7 +96,7 @@ export default function ThemeSwitch({ labels }: { labels: MainDictionary["header
             title={labels[value]}
             className={css({
               flex: "none",
-              boxSize: "32px",
+              boxSize: "36px",
               p: 0,
               cursor: "pointer",
               _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
