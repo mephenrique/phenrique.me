@@ -194,9 +194,10 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
         <!-- Mobile controls -->
         <div class={hstack({ hideFrom: "sm", ml: "auto", gap: 2 })}>
           <MobileLanguageSheet
-            client:load
+            client:media="(width < 640px)"
             currentLocale={lang}
             menuLabel={dict.header["menu-label"]}
+            cancelLabel={dict.header["cancel-label"]}
             languages={languageOptions}
           />
           <button
