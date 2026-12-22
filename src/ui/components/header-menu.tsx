@@ -10,14 +10,16 @@ interface HeaderMenuProps {
   /** Accessible name of the panel. Defaults to the button's. */
   menuLabel?: string;
   icon: ReactNode;
+  /** Panel width in px: wide enough for the longest label plus its checkmark, in every locale. */
+  width: number;
   children: ReactNode;
 }
 
 /**
  * An icon button in the header pill that opens a glass menu. The button is flat, because the pill
- * behind it is the glass; only the panel, which floats over the page, is a surface of its own.
+ * behind it is the glass; only the panel, which opens over the button, is a surface of its own.
  */
-export default function HeaderMenu({ label, menuLabel = label, icon, children }: HeaderMenuProps) {
+export default function HeaderMenu({ label, menuLabel = label, icon, width, children }: HeaderMenuProps) {
   const theme = useThemePreference();
 
   return (
@@ -41,6 +43,9 @@ export default function HeaderMenu({ label, menuLabel = label, icon, children }:
                 _hover: { color: "text.primary", bg: "bg.hover" },
                 _expanded: { color: "text.primary", bg: "bg.hover" },
                 _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
+                // The panel opens over the button and grows out of it. The library animates this from
+                // 1 to 0 as it opens, and back, so the icon never ghosts through the glass.
+                opacity: "var(--lg-menu-icon, 1)",
               })}
             >
               {icon}
@@ -53,8 +58,7 @@ export default function HeaderMenu({ label, menuLabel = label, icon, children }:
           // this fixed panel and shift it.
           container={typeof document === "undefined" ? null : document.body}
           align="end"
-          offset={48}
-          width={208}
+          width={width}
           className={css({
             "--lg-menu-font": "400 1rem/1.375 var(--font-geist)",
             "& [data-lg-menu-content]": { p: 2 },

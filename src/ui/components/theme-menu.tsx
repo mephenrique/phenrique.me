@@ -10,7 +10,12 @@ export default function ThemeMenu({ labels }: { labels: MainDictionary["header"]
   const theme = useThemePreference();
 
   return (
-    <HeaderMenu label={`${labels.label}: ${labels[theme]}`} menuLabel={labels.label} icon={<ThemeIcon theme={theme} />}>
+    <HeaderMenu
+      label={`${labels.label}: ${labels[theme]}`}
+      menuLabel={labels.label}
+      icon={<ThemeIcon theme={theme} />}
+      width={232}
+    >
       {themes.map((value) => (
         <GlassMenuItem
           key={value}

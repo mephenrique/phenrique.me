@@ -60,7 +60,7 @@ function CheckIcon() {
 
 export default function LanguageMenu(props: LanguageMenuProps) {
   return (
-    <HeaderMenu label={props.menuLabel} icon={<GlobeIcon />}>
+    <HeaderMenu label={props.menuLabel} icon={<GlobeIcon />} width={192}>
       {props.languages.map((language) => (
         <GlassMenuItem
           key={language.id}
