@@ -16,8 +16,9 @@ interface HeaderMenuProps {
 }
 
 /**
- * An icon button in the header pill that opens a glass menu. The button is flat, because the pill
- * behind it is the glass; only the panel, which opens over the button, is a surface of its own.
+ * An icon button in the header pill that opens a glass menu. The trigger is a real glass button,
+ * because the library only swells a button and morphs it into its panel when it is one; its glass
+ * stays invisible at rest, so the pill is still the only surface the header shows.
  */
 export default function HeaderMenu({ label, menuLabel = label, icon, width, children }: HeaderMenuProps) {
   const theme = useThemePreference();
@@ -26,32 +27,36 @@ export default function HeaderMenu({ label, menuLabel = label, icon, width, chil
     <GlassScene captureClosest="body" appearance={theme === "system" ? "auto" : theme}>
       <GlassMenu>
         <GlassMenuTrigger
-          render={
-            <button
-              type="button"
-              aria-label={label}
-              title={label}
-              className={css({
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                boxSize: "36px",
-                borderRadius: "full",
-                cursor: "pointer",
-                color: "text.secondary",
-                transition: "color 0.15s ease-in-out, background-color 0.15s ease-in-out",
-                _hover: { color: "text.primary", bg: "bg.hover" },
-                _expanded: { color: "text.primary", bg: "bg.hover" },
-                _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
-                // The panel opens over the button and grows out of it. The library animates this from
-                // 1 to 0 as it opens, and back, so the icon never ghosts through the glass.
-                opacity: "var(--lg-menu-icon, 1)",
-              })}
-            >
-              {icon}
-            </button>
-          }
-        />
+          aria-label={label}
+          title={label}
+          labelsInGlass={false}
+          // Follow the theme like the rest of the pill, not whatever scrolls behind the button.
+          adaptive={false}
+          className={css({
+            boxSize: "36px",
+            p: 0,
+            borderRadius: "full",
+            cursor: "pointer",
+            bg: "transparent",
+            color: "text.secondary",
+            transition: "color 0.15s ease-in-out, background-color 0.15s ease-in-out",
+            _hover: { color: "text.primary", bg: "bg.hover" },
+            _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
+            // Without WebGL the library keeps its old light/dark tone after a theme change and
+            // forces its own label color; both point back at ours.
+            "--lg-label-light": "token(colors.text.secondary)",
+            "--lg-label-dark": "token(colors.text.secondary)",
+            // At rest the button shows no glass of its own. It appears under a press, and stays
+            // until the panel has sprung back into it (`data-lg-hidden`), then fades out.
+            "& > [data-lg-canvas]": { opacity: 0, transition: "opacity 0.25s ease-out" },
+            "&:is(:active, [aria-expanded=true], [data-lg-hidden]) > [data-lg-canvas]": {
+              opacity: 1,
+              transitionDuration: "0.08s",
+            },
+          })}
+        >
+          {icon}
+        </GlassMenuTrigger>
         <GlassMenuPopup
           aria-label={menuLabel}
           // Not inside the header: its hide/show transform would become the containing block of
