@@ -17,7 +17,7 @@ const cardStyles = css({
   py: "1.1em",
   border: "1px solid",
   borderColor: "border.subtle",
-  borderRadius: "xl",
+  borderRadius: "1.25rem",
   bg: "bg.raised",
   color: "text.secondary",
   fontFamily: "var(--font-geist)",

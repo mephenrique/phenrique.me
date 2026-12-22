@@ -18,7 +18,7 @@ const wrapperStyles = css({
   overflowX: "auto",
   border: "1px solid",
   borderColor: "border.subtle",
-  borderRadius: "8px",
+  borderRadius: "2xl",
   _focusVisible: {
     outline: "2px solid token(colors.border.focus)",
     outlineOffset: "2px",

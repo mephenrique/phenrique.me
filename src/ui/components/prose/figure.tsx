@@ -20,7 +20,7 @@ const imageStyles = css({
   display: "block",
   width: "full",
   height: "auto",
-  borderRadius: "xl",
+  borderRadius: "1.25rem",
   border: "1px solid",
   borderColor: "border.hairline",
 });

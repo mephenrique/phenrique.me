@@ -18,14 +18,14 @@ const CALLOUT_TYPES = new Set<CalloutType>(["note", "warning", "insight"]);
 const shared = {
   px: "1.25em",
   py: "1em",
-  borderRadius: "xl",
-  borderLeft: "3px solid",
+  borderRadius: "2xl",
+  border: "1px solid",
 } as const;
 
 const surfaces: Record<CalloutType, string> = {
-  note: css({ ...shared, bg: "tint.sky.surface", borderColor: "tint.sky.text" }),
-  warning: css({ ...shared, bg: "tint.ochre.surface", borderColor: "tint.ochre.text" }),
-  insight: css({ ...shared, bg: "tint.sage.surface", borderColor: "tint.sage.text" }),
+  note: css({ ...shared, bg: "tint.sky.surface", borderColor: "tint.sky.border" }),
+  warning: css({ ...shared, bg: "tint.ochre.surface", borderColor: "tint.ochre.border" }),
+  insight: css({ ...shared, bg: "tint.sage.surface", borderColor: "tint.sage.border" }),
 };
 
 const labelBase = {

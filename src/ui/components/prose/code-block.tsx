@@ -17,7 +17,7 @@ import { css, cx } from "../../../../styled-system/css";
  * `::figure` still take the `wide` track, where the extra width buys something.
  */
 const wrapperStyles = css({
-  borderRadius: "lg",
+  borderRadius: "2xl",
   border: "1px solid",
   borderColor: "border.hairline",
   bg: "bg.code",

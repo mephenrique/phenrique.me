@@ -379,7 +379,7 @@ The page is paper; the controls that float over it are glass. Liquid Glass (`@mo
 
 - **Only controls that float over content.** Glass bends what is behind it. On the flat canvas there is nothing to bend, so it reads as a grey box and costs contrast for nothing.
 - **Never glass on glass.** A control inside a glass panel is flat: a `bg.hover` or `bg.track` fill, like the theme switch in the mobile menu.
-- **Shape carries across the two layers, material does not.** Standalone controls are capsules or circles in both. Content surfaces keep the smaller `radii.xl`; glass panels use 24–30px. That difference is what tells a card from a panel, so do not even it out.
+- **Shape carries across the two layers, material does not.** Standalone controls are capsules or circles in both. Content surfaces stay tighter than glass: `radii.2xl` (16px) for prose panels and compact rows (callouts, tables, code blocks, post cards) and `1.25rem` (20px) for cards and figures, while glass panels use 24–30px. That step is what tells a card from a panel, so do not even it out.
 - **Every control answers a press.** Glass does it by itself. A paper control that stands alone shrinks slightly (`_active: { scale: "0.97" }`, off under reduced motion) and has a 44px touch target, extended with an `_after` box where it is drawn smaller.
 
 ---
