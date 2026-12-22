@@ -507,6 +507,10 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
   /** The canvas's 350ms opacity transition, plus a frame. */
   const GLASS_FADE_MS = 370;
 
+  /** One radius for the bar and the open menu. The bar is short enough for it to clamp to a
+   *  capsule; a literal "capsule" would turn the still-tall panel into a circle on closing. */
+  const GLASS_RADIUS = 30;
+
   let cleanupHeaderGlass: (() => void) | null = null;
 
   function readAppearance(): "light" | "dark" | "auto" {
@@ -591,7 +595,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       }
 
       if (isActive) {
-        const radius = isOpen ? 30 : ("capsule" as const);
         if (!surface) {
           const activeScene = ensureScene();
           headerPill.dataset.glassVisible = "false";
@@ -599,20 +602,18 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             material: "regular",
             floating: true,
             smoothing: 1,
-            radius,
+            radius: GLASS_RADIUS,
             adaptive: false,
           });
           revealGlass(activeScene);
         } else {
           headerPill.dataset.glassVisible = "true";
-          if (openChanged) surface.update({ radius });
         }
         if (openChanged) trackTransition();
       } else if (surface) {
         if (openChanged) {
           // Hold the glass until the menu's contents have faded, then let it go as the
           // panel finishes collapsing.
-          surface.update({ radius: "capsule" });
           trackTransition();
           hideTimer = window.setTimeout(hideGlass, GLASS_HOLD_MS);
         } else {
