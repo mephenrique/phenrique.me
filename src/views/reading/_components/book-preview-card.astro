@@ -22,7 +22,7 @@ const bookProgress = progress ?? 0;
 
 <div
   class={`book-card ${flex({
-    borderRadius: "xl",
+    borderRadius: "1.25rem",
     width: "full",
     bgColor: "bg.raised",
     border: "1px solid",
@@ -40,8 +40,8 @@ const bookProgress = progress ?? 0;
       ? `${import.meta.env.PUBLIC_VERCEL_BLOB_STORAGE_URL}${coverUrl}`
       : "/images/book-cover-placeholder.png"}
     class={css({
-      borderTopLeftRadius: "xl",
-      borderBottomLeftRadius: "xl",
+      borderTopLeftRadius: "1.25rem",
+      borderBottomLeftRadius: "1.25rem",
       width: { base: "7.5rem", md: "13rem" },
       minHeight: { base: "11.25rem", md: "19.5rem" },
       flexShrink: 0,

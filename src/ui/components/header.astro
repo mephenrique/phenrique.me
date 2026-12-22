@@ -351,14 +351,17 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
   /* Elevate the header pill while it is on screen and either the page is
      scrolled away from the top (`.scrolled` is toggled on <html> in
      head.astro) or the mobile menu is open. Disabled once Liquid Glass renders
-     the surface, and re-enabled if it falls back to CSS. */
-  html.scrolled #header-wrapper[data-hidden="false"] #header-pill:not([data-lg-surface]),
-  #header-wrapper[data-hidden="false"] #header-pill[data-open="true"]:not([data-lg-surface]),
-  html.scrolled #header-wrapper[data-hidden="false"] #header-pill[data-lg-fallback],
-  #header-wrapper[data-hidden="false"] #header-pill[data-open="true"][data-lg-fallback] {
-    /* `elevation.pill` already carries its own dark-mode variant, so this one
-       declaration covers both themes. */
-    box-shadow: var(--shadows-elevation-pill);
+     the surface, and re-enabled if it falls back to CSS. Below `sm` only: from there
+     up the pill rests level with the controls beside it (see `floating` in the script). */
+  @media (width < 640px) {
+    html.scrolled #header-wrapper[data-hidden="false"] #header-pill:not([data-lg-surface]),
+    #header-wrapper[data-hidden="false"] #header-pill[data-open="true"]:not([data-lg-surface]),
+    html.scrolled #header-wrapper[data-hidden="false"] #header-pill[data-lg-fallback],
+    #header-wrapper[data-hidden="false"] #header-pill[data-open="true"][data-lg-fallback] {
+      /* `elevation.pill` already carries its own dark-mode variant, so this one
+         declaration covers both themes. */
+      box-shadow: var(--shadows-elevation-pill);
+    }
   }
 
   /* The pill only materialises once the page scrolls: at the very top it is
@@ -539,6 +542,10 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
    *  capsule; a literal "capsule" would turn the still-tall panel into a circle on closing. */
   const GLASS_RADIUS = 30;
 
+  /** Below `sm` the pill opens into the menu, so it casts a panel's shadow. Above, it is a control
+   *  at rest, level with the language and theme controls in the same row. */
+  const floatingQuery = window.matchMedia("(width < 640px)");
+
   let cleanupHeaderGlass: (() => void) | null = null;
 
   function readAppearance(): "light" | "dark" | "auto" {
@@ -622,7 +629,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
           headerPill.dataset.glassVisible = "false";
           surface = activeScene.addSurface(headerPill, {
             material: "regular",
-            floating: true,
+            floating: floatingQuery.matches,
             smoothing: 1,
             radius: GLASS_RADIUS,
             adaptive: false,
@@ -663,6 +670,10 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       scene?.configure({ appearance: readAppearance() });
     }
 
+    function onBreakpointChange() {
+      surface?.update({ floating: floatingQuery.matches });
+    }
+
     const rootObserver = new MutationObserver(sync);
     rootObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
@@ -670,6 +681,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     pillObserver.observe(headerPill, { attributes: true, attributeFilter: ["data-open"] });
 
     window.addEventListener("theme-preference-change", onThemeChange);
+    floatingQuery.addEventListener("change", onBreakpointChange);
     sync();
 
     cleanupHeaderGlass = () => {
@@ -678,6 +690,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       rootObserver.disconnect();
       pillObserver.disconnect();
       window.removeEventListener("theme-preference-change", onThemeChange);
+      floatingQuery.removeEventListener("change", onBreakpointChange);
       surface?.remove();
       surface = null;
       scene?.destroy();

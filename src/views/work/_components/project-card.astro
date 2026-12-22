@@ -14,7 +14,7 @@ interface Props {
 }
 
 // Same card shell as `book-preview-card.astro` — `bg.raised` on a hairline
-// `border.subtle`, `xl` radius, `bg.raisedHover` on hover — so a card means the
+// `border.subtle`, `1.25rem` radius, `bg.raisedHover` on hover — so a card means the
 // same thing on /work as it does on /reading.
 const { title, tagline, href, label, wordmark } = Astro.props;
 
@@ -41,7 +41,7 @@ const wordmarkColorClasses = {
     alignItems: "stretch",
     gap: 0,
     height: "full",
-    borderRadius: "xl",
+    borderRadius: "1.25rem",
     bgColor: "bg.raised",
     border: "1px solid",
     borderColor: "border.subtle",

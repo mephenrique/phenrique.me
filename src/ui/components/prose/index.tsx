@@ -10,7 +10,7 @@ import type { ComponentType } from "react";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ProseComponent = ComponentType<any>;
 
-import IconLink from "../icon-link.tsx";
+import { createIconLink } from "../icon-link.tsx";
 import CodeBlock from "./code-block.tsx";
 import Figure from "./figure.tsx";
 import Quote from "./quote.tsx";
@@ -47,7 +47,7 @@ export function createProseComponents(locale = "en"): Record<string, ProseCompon
 
   const components: Record<string, ProseComponent> = {
     // Overrides for standard Markdown output.
-    a: IconLink,
+    a: createIconLink(dictionary),
     pre: CodeBlock,
     table: createProseTable(dictionary),
 
