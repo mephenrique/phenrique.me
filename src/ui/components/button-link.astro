@@ -20,16 +20,17 @@ const { href, variant = "primary", icon = "none", external = false, label, style
 
 // Shared geometry. The button is sized from its own type rather than a fixed
 // height, so it stays proportionate if a caller sets a different font size.
-// `radii.xl` — a rounded rectangle, not a capsule: at this height a full radius
-// swallows the horizontal padding and the label stops reading as centred.
+// A capsule, like the glass controls that float over it. The full radius eats into
+// the horizontal padding, so that is wider than a rounded rectangle would need.
 const base = css.raw({
+  position: "relative",
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
   gap: 1.5,
-  px: 4,
+  px: 5,
   py: 2.5,
-  borderRadius: "xl",
+  borderRadius: "full",
   fontSize: "sm",
   fontWeight: "medium",
   lineHeight: 1,
@@ -37,10 +38,13 @@ const base = css.raw({
   whiteSpace: "nowrap",
   cursor: "pointer",
   border: "1px solid",
-  transitionProperty: "background-color, border-color, color",
+  transitionProperty: "background-color, border-color, color, scale",
   transitionDuration: "200ms",
   transitionTimingFunction: "ease-in-out",
-  _motionReduce: { transitionDuration: "0ms" },
+  _active: { scale: "0.97" },
+  _motionReduce: { transitionDuration: "0ms", _active: { scale: "1" } },
+  // A 44px touch target around the 36px button.
+  _after: { content: "''", position: "absolute", insetInline: 0, insetBlock: "-5px" },
   _focusVisible: {
     outline: "2px solid token(colors.border.focus)",
     outlineOffset: "2px",

@@ -16,6 +16,7 @@ const { href, label } = Astro.props;
   aria-label={label}
   title={label}
   class={css({
+    position: "relative",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -24,8 +25,12 @@ const { href, label } = Astro.props;
     borderRadius: "full",
     bg: "bg.raised",
     color: "text.muted",
-    transition: "color 0.15s ease-in-out, background-color 0.15s ease-in-out",
+    transition: "color 0.15s ease-in-out, background-color 0.15s ease-in-out, scale 0.15s ease-out",
     _hover: { bg: "bg.raisedHover", color: "text.primary" },
+    _active: { scale: "0.94" },
+    _motionReduce: { transition: "none", _active: { scale: "1" } },
+    // A 44px touch target around the 36px circle.
+    _after: { content: "''", position: "absolute", inset: "-4px" },
     _focusVisible: {
       color: "text.primary",
       outline: "2px solid token(colors.border.focus)",

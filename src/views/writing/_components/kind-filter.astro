@@ -36,6 +36,7 @@ const { label, options } = Astro.props;
             href={option.href}
             aria-current={option.current ? "page" : undefined}
             class={css({
+              position: "relative",
               display: "inline-flex",
               alignItems: "center",
               gap: 1.5,
@@ -46,10 +47,13 @@ const { label, options } = Astro.props;
               fontSize: "sm",
               fontWeight: "medium",
               color: "text.muted",
-              transitionProperty: "color, background-color, border-color",
+              transitionProperty: "color, background-color, border-color, scale",
               transitionDuration: "150ms",
               transitionTimingFunction: "ease-out",
-              _motionReduce: { transitionDuration: "0ms" },
+              _active: { scale: "0.97" },
+              _motionReduce: { transitionDuration: "0ms", _active: { scale: "1" } },
+              // A 44px touch target around the 32px pill; sideways it stops at the gap.
+              _after: { content: "''", position: "absolute", insetInline: "-2px", insetBlock: "-7px" },
               _hover: { color: "text.primary", backgroundColor: "bg.hover" },
               _focusVisible: {
                 outline: "2px solid token(colors.border.focus)",

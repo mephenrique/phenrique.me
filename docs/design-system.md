@@ -367,6 +367,23 @@ box-shadow: var (--shadows-elevation-pill); /* carries both themes */
 
 ---
 
+## Glass
+
+The page is paper; the controls that float over it are glass. Liquid Glass (`@moerat/liquid-glass`) marks that layer and nothing else.
+
+| Glass                                                        | Paper                                                     |
+| ------------------------------------------------------------ | --------------------------------------------------------- |
+| header pill, theme switch and language menu                  | text, cards, callouts, tables, code, figures              |
+| mobile menu and language sheet                               | badges, filters and buttons that scroll with the page     |
+| table of contents: rail, pill and the panel both spring into | the résumé button — a primary action stays the solid one  |
+
+- **Only controls that float over content.** Glass bends what is behind it. On the flat canvas there is nothing to bend, so it reads as a grey box and costs contrast for nothing.
+- **Never glass on glass.** A control inside a glass panel is flat: a `bg.hover` or `bg.track` fill, like the theme switch in the mobile menu.
+- **Shape carries across the two layers, material does not.** Standalone controls are capsules or circles in both. Content surfaces keep the smaller `radii.xl`; glass panels use 24–30px. That difference is what tells a card from a panel, so do not even it out.
+- **Every control answers a press.** Glass does it by itself. A paper control that stands alone shrinks slightly (`_active: { scale: "0.97" }`, off under reduced motion) and has a 44px touch target, extended with an `_after` box where it is drawn smaller.
+
+---
+
 ## Long-form content
 
 Rendered Markdown is styled by the `.prose` layer in `src/ui/styles/global.css`, applied by `src/ui/components/markdown.astro`. It is a plain element stylesheet — headings, paragraphs, lists, links, tables, inline code, rules and images — and every value in it is a semantic token:
