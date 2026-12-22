@@ -59,19 +59,9 @@ const dict = dictionaries[lang as keyof typeof dictionaries] ?? enDict;
     <Font cssVariable="--font-fraunces" />
     <Font cssVariable="--font-geist-mono" />
     <Font cssVariable="--font-instrument-serif" />
-    <script is:inline>
-      (function themeEffect() {
-        const pref = localStorage.getItem("theme");
-        if (pref === "dark" || (pref === null && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-          document.documentElement.classList.add("dark");
-        } else {
-          document.documentElement.classList.add("light");
-        }
-      })();
-    </script>
   </head>
   <body class={cx("paper-grain", css({ bgColor: "bg.canvas", color: "text.secondary" }))}>
-    <!-- First stop for keyboard users: skips the header's nine tab stops. Parked
+    <!-- First stop for keyboard users: skips the header controls. Parked
          above the viewport rather than hidden, so it stays in the accessibility
          tree, and slides in over the header only while it has focus. -->
     <a

@@ -484,16 +484,16 @@ A bare `![alt](src)` is parsed inside a paragraph and therefore cannot leave the
 
 It takes two shapes, split by a single media query, `(min-width: 80rem) and (hover: hover)`:
 
-| Where                               | Shape                                                                    | Component            |
-| :---------------------------------- | :----------------------------------------------------------------------- | :------------------- |
-| Wide screen, real pointer           | Hairline ticks at the viewport's right edge; hover or focus opens a card | `toc/toc-rail.astro` |
-| Everything else, touch of any width | A floating pill naming the current section, opening a bottom sheet       | `toc/toc-sheet.tsx`  |
+| Where                               | Shape                                                                                               | Component           |
+| :---------------------------------- | :-------------------------------------------------------------------------------------------------- | :------------------ |
+| Wide screen, real pointer           | A glass capsule of ticks at the viewport's left edge; a click springs it open into a panel of links | `toc/toc-rail.tsx`  |
+| Everything else, touch of any width | A floating pill naming the current section, opening a bottom sheet                                  | `toc/toc-sheet.tsx` |
 
-The rail sits at the viewport edge, not in the article's gutter, because the gutter is the `wide` track that tables and figures break out into. Ticks are `border.strong`, an `h3` half the length of an `h2`; the current section's tick lengthens and turns `accent.default`, and the card repeats it as a 2px bar beside the title. The card stays focusable while closed (transparent, not `visibility: hidden`), so `:focus-within` opens it for keyboard users.
+The rail sits at the viewport edge, not in the article's gutter, because the gutter is the `wide` track that tables and figures break out into. Ticks are `border.strong`, an `h3` half the length of an `h2`; the current section's tick lengthens and turns `accent.default`, and the panel repeats it as a 2px bar beside the title. The panel is a nonmodal popover, not a menu, because its rows are navigation: they stay links in the tab order, and Escape, a click outside or tabbing away closes it. It is liquid-glass's `GlassPopover` with `replaceTrigger`, so the capsule morphs into the panel. npm's 0.1.0 does not have that component, so the library is installed from `vendor/`, built from commit `b9844c3`; go back to the npm package once a release includes it.
 
 The pill is the header's pill in miniature — `bg.overlay` behind a blur, `elevation.pill` — with a progress ring in `accent.default` over `bg.track`. It only appears once the reader is inside the article, and it is hydrated with `client:media` on the inverse query, so wide pointer screens never load it.
 
-The first row of both the card and the sheet is `Back to top` — a plain `#main` fragment link, the same one `back-to-top.astro` renders under the prose at the end of every long-form page. Nothing scripts the scroll: the browser animates it through `scroll-behavior`, drops to an instant jump under reduced motion, and carries the sequential focus point with it.
+Neither lists a way back up: `Back to top` is a plain `#main` fragment link that `back-to-top.astro` renders under the prose at the end of every long-form page. Nothing scripts the scroll: the browser animates it through `scroll-behavior`, drops to an instant jump under reduced motion, and carries the sequential focus point with it.
 
 Both read one tracker, `trackReadingPosition` in `src/utils/toc.ts`: the active section is the last heading above a reading line 120px down, which clears the `scroll-margin-top: 5rem` every prose heading carries. The two queries are duplicated as literals because Panda extracts styles statically — change one and change the other.
 

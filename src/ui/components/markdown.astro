@@ -4,7 +4,7 @@ import { MarkdownDocument } from "@comark/react";
 import { dictionaryFor, parseContent } from "../../utils/comark";
 import { flattenToc, TOC_MIN_ENTRIES } from "../../utils/toc";
 import { createProseComponents } from "./prose";
-import TocRail from "./toc/toc-rail.astro";
+import TocRail from "./toc/toc-rail.tsx";
 import TocSheet from "./toc/toc-sheet.tsx";
 
 interface Props {
@@ -23,7 +23,7 @@ interface Props {
   locale?: string;
   /**
    * Adds a table of contents built from the document's `h2` and `h3` headings:
-   * a tick rail at the viewport edge on wide pointer screens, a reading pill
+   * a glass tick rail at the viewport's left edge on wide pointer screens, a reading pill
    * everywhere else. Skipped when the document has fewer than
    * `TOC_MIN_ENTRIES` headings.
    */
@@ -47,7 +47,7 @@ const tocLabel = dictionaryFor(resolvedLocale)["toc-label"];
 {
   tocEntries.length >= TOC_MIN_ENTRIES && (
     <>
-      <TocRail entries={tocEntries} label={tocLabel} />
+      <TocRail client:media="(min-width: 80rem) and (hover: hover)" entries={tocEntries} label={tocLabel} />
       {/* The inverse of the rail's media query: hydrated only where the rail is not drawn. */}
       <TocSheet
         client:media="not all and (min-width: 80rem) and (hover: hover)"

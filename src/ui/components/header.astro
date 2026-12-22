@@ -5,6 +5,7 @@ import { flex, hstack, vstack } from "../../../styled-system/patterns";
 import type { MainDictionary } from "../../i18n/main/en.ts";
 import { languages } from "../../utils/constants.ts";
 import { localeSwitchHref, type Alternates, type Locale } from "../../utils/i18n-routes.ts";
+import ThemeSwitch from "./theme-switch";
 import LanguageMenu from "./language-menu";
 import MobileLanguageSheet from "./mobile-language-sheet";
 import NavIcon from "./nav-icon.astro";
@@ -57,32 +58,41 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     transition: "transform 0.3s ease",
   })}
 >
-  <header class={css({ w: "full", px: { base: 5, md: 0 } })}>
+  <header class={css({ w: "full", px: { base: 5, sm: 4 } })}>
     <div
-      id="header-pill"
-      data-open="false"
-      class={vstack({
-        mx: "auto",
-        overflow: "hidden",
-        alignItems: "stretch",
-        w: { base: "full", sm: "fit-content" },
-        // border: "1px solid token(colors.border.default)",
-        // Background and blur are applied from the global style block below so
-        // they can key off `html.scrolled`; the pill is bare at the top of the page.
-        transition: "border-radius 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease",
-        borderRadius: "2rem",
+      class={css({
+        w: "full",
+        display: { base: "flex", sm: "grid" },
+        gridTemplateColumns: { sm: "1fr auto 1fr" },
+        alignItems: "center",
+        gap: { sm: 3 },
       })}
     >
-      <!-- Main header row -->
       <div
-        id="header-row"
-        class={flex({
-          alignItems: "center",
-          py: "8px",
-          px: "12px",
-          transition: "padding 0.3s ease",
+        id="header-pill"
+        data-open="false"
+        class={vstack({
+          position: "relative",
+          gridColumn: { sm: 2 },
+          alignItems: "stretch",
+          w: { base: "full", sm: "fit-content" },
+          // Background and blur are applied from the global style block below so
+          // they can key off `html.scrolled`; the pill is bare at the top of the page.
+          transition: "border-radius 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease",
+          borderRadius: "2rem",
         })}
       >
+        <!-- Main header row -->
+        <div
+          id="header-row"
+          class={flex({
+            alignItems: "center",
+            py: { base: "8px", sm: "4px" },
+            pl: { base: "12px", sm: "4px" },
+            pr: { base: "12px", sm: "4px" },
+            transition: "padding 0.3s ease",
+          })}
+        >
         <!-- Logo + left separator -->
         <div class={hstack({ gap: 6 })}>
           <a
@@ -90,8 +100,8 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             aria-label={dict.header["home-label"]}
             title={dict.header["home-label"]}
             class={css({
-              h: 10,
-              w: 10,
+              h: { base: 10, sm: 9 },
+              w: { base: 10, sm: 9 },
               display: "block",
               borderRadius: "full",
               border: isHomePage ? "2px solid token(colors.border.accent)" : "2px solid token(colors.bg.canvas)",
@@ -143,7 +153,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
         </div>
 
         <!-- Desktop nav -->
-        <nav class={hstack({ gap: 2, fontSize: "sm", pl: 5, hideBelow: "sm" })}>
+        <nav class={hstack({ gap: 0, fontSize: "sm", pl: 2.5, hideBelow: "sm" })}>
           {
             navLinks.map((link) => {
               const isActive = pathname.includes(link.path);
@@ -152,32 +162,25 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
                   href={getNavHref(link.path)}
                   aria-current={isActive ? "page" : undefined}
                   class={css({
-                    p: 1.5,
-                    position: "relative",
+                    // Same height and corners as the icon buttons, so the current
+                    // page's capsule sits concentric with the pill.
+                    h: "36px",
+                    px: 2.5,
+                    display: "flex",
+                    alignItems: "center",
+                    borderRadius: "full",
                     fontWeight: "medium",
                     color: "text.secondary",
                     transition: "color 0.15s ease-in-out",
                     // Hover must not borrow the accent: the accent means "you are here".
                     _hover: { color: "text.primary" },
-                    borderRadius: "sm",
-                    // 4px offset keeps the ring clear of the current-page dot below.
-                    _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "4px" },
-                    // Current page: accent text plus a dot, so the state does not
+                    _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
+                    // Current page: accent text on a capsule, so the state does not
                     // rest on colour alone.
                     _currentPage: {
                       color: "text.accent",
+                      bg: "bg.hover",
                       _hover: { color: "text.accent" },
-                      _after: {
-                        content: '""',
-                        position: "absolute",
-                        left: "50%",
-                        bottom: "-2px",
-                        w: 1,
-                        h: 1,
-                        borderRadius: "full",
-                        bg: "accent.default",
-                        transform: "translateX(-50%)",
-                      },
                     },
                   })}
                 >
@@ -187,10 +190,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             })
           }
         </nav>
-
-        <!-- Destinations | preferences -->
-        <span aria-hidden="true" class={css({ w: "1px", h: 4, ml: 5, mr: 2.5, bg: "border.subtle", hideBelow: "sm" })}
-        ></span>
 
         <!-- Mobile controls -->
         <div class={hstack({ hideFrom: "sm", ml: "auto", gap: 2 })}>
@@ -238,113 +237,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
               })}></span>
           </button>
         </div>
-
-        <!-- Right controls: language menu + theme toggle. The gap matches the
-             divider's `mr`, so the translate glyph sits centred between the two. -->
-        <div class={hstack({ gap: 2.5, hideBelow: "sm" })}>
-          <!-- Language switcher -->
-          <LanguageMenu
-            client:load
-            currentLocale={lang}
-            menuLabel={dict.header["menu-label"]}
-            languages={languageOptions}
-          />
-
-          <!-- Theme toggle -->
-          <div
-            id="theme-toggle"
-            class={flex({
-              p: "3px",
-              mr: "-2px",
-              w: "fit-content",
-              alignItems: "center",
-              borderRadius: "full",
-              border: "1px solid token(colors.border.subtle)",
-            })}
-          >
-            <button
-              id="light-theme-button"
-              aria-label="Light theme"
-              title="Light theme"
-              data-theme-btn="light"
-              class={css({
-                w: 8,
-                h: 8,
-                borderRadius: "full",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "text.secondary",
-                transition: "color 0.15s ease-in-out, background-color 0.15s ease-in-out",
-                _hover: { cursor: "pointer", color: "text.primary" },
-                // Inset so the ring stays inside the switch instead of cutting its border.
-                _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
-              })}
-            >
-              <svg width="16" height="16" stroke-linejoin="round" viewBox="0 0 16 16">
-                <path
-                  fill-rule="evenodd"
-                  clip-rule="evenodd"
-                  d="M8.75 0.75V0H7.25V0.75V2V2.75H8.75V2V0.75ZM11.182 3.75732L11.7123 3.22699L12.0659 2.87344L12.5962 2.34311L13.6569 3.40377L13.1265 3.9341L12.773 4.28765L12.2426 4.81798L11.182 3.75732ZM8 10.5C9.38071 10.5 10.5 9.38071 10.5 8C10.5 6.61929 9.38071 5.5 8 5.5C6.61929 5.5 5.5 6.61929 5.5 8C5.5 9.38071 6.61929 10.5 8 10.5ZM8 12C10.2091 12 12 10.2091 12 8C12 5.79086 10.2091 4 8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12ZM13.25 7.25H14H15.25H16V8.75H15.25H14H13.25V7.25ZM0.75 7.25H0V8.75H0.75H2H2.75V7.25H2H0.75ZM2.87348 12.0659L2.34315 12.5962L3.40381 13.6569L3.93414 13.1265L4.28769 12.773L4.81802 12.2426L3.75736 11.182L3.22703 11.7123L2.87348 12.0659ZM3.75735 4.81798L3.22702 4.28765L2.87347 3.9341L2.34314 3.40377L3.4038 2.34311L3.93413 2.87344L4.28768 3.22699L4.81802 3.75732L3.75735 4.81798ZM12.0659 13.1265L12.5962 13.6569L13.6569 12.5962L13.1265 12.0659L12.773 11.7123L12.2426 11.182L11.182 12.2426L11.7123 12.773L12.0659 13.1265ZM8.75 13.25V14V15.25V16H7.25V15.25V14V13.25H8.75Z"
-                  fill="currentColor"></path>
-              </svg>
-            </button>
-            <button
-              id="system-theme-button"
-              aria-label="System theme"
-              title="System theme"
-              data-theme-btn="system"
-              class={css({
-                w: 8,
-                h: 8,
-                borderRadius: "full",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "text.secondary",
-                transition: "color 0.15s ease-in-out, background-color 0.15s ease-in-out",
-                _hover: { cursor: "pointer", color: "text.primary" },
-                // Inset so the ring stays inside the switch instead of cutting its border.
-                _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
-              })}
-            >
-              <svg width="16" height="16" viewBox="0 0 16 16" stroke-linejoin="round">
-                <path
-                  fill-rule="evenodd"
-                  clip-rule="evenodd"
-                  d="M0 2C0 1.44772 0.447715 1 1 1H15C15.5523 1 16 1.44772 16 2V10.5C16 11.0523 15.5523 11.5 15 11.5H8.75V14.5H9.75H10.5V16H9.75H6.25H5.5V14.5H6.25H7.25V11.5H1C0.447714 11.5 0 11.0523 0 10.5V2ZM1.5 2.5V10H14.5V2.5H1.5Z"
-                  fill="currentColor"></path>
-              </svg>
-            </button>
-            <button
-              id="dark-theme-button"
-              aria-label="Dark theme"
-              title="Dark theme"
-              data-theme-btn="dark"
-              class={css({
-                w: 8,
-                h: 8,
-                borderRadius: "full",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "text.secondary",
-                transition: "color 0.15s ease-in-out, background-color 0.15s ease-in-out",
-                _hover: { cursor: "pointer", color: "text.primary" },
-                // Inset so the ring stays inside the switch instead of cutting its border.
-                _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
-              })}
-            >
-              <svg width="16" height="16" viewBox="0 0 16 16" stroke-linejoin="round">
-                <path
-                  fill-rule="evenodd"
-                  clip-rule="evenodd"
-                  d="M1.5 8.00005C1.5 5.53089 2.99198 3.40932 5.12349 2.48889C4.88136 3.19858 4.75 3.95936 4.75 4.7501C4.75 8.61609 7.88401 11.7501 11.75 11.7501C11.8995 11.7501 12.048 11.7454 12.1953 11.7361C11.0955 13.1164 9.40047 14.0001 7.5 14.0001C4.18629 14.0001 1.5 11.3138 1.5 8.00005ZM6.41706 0.577759C2.78784 1.1031 0 4.22536 0 8.00005C0 12.1422 3.35786 15.5001 7.5 15.5001C10.5798 15.5001 13.2244 13.6438 14.3792 10.9921L13.4588 9.9797C12.9218 10.155 12.3478 10.2501 11.75 10.2501C8.71243 10.2501 6.25 7.78767 6.25 4.7501C6.25 3.63431 6.58146 2.59823 7.15111 1.73217L6.41706 0.577759ZM13.25 1V1.75V2.75L14.25 2.75H15V4.25H14.25H13.25V5.25V6H11.75V5.25V4.25H10.75L10 4.25V2.75H10.75L11.75 2.75V1.75V1H13.25Z"
-                  fill="currentColor"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
       </div>
 
       <!-- Mobile menu (hidden by default, shown when open). `inert` while closed:
@@ -362,7 +254,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
           pb: 0,
         })}
       >
-        <div class={css({ overflow: "hidden" })}>
+        <div id="mobile-menu-content" class={css({ overflow: "hidden" })}>
           <!-- Mobile nav grid -->
           <nav
             class={css({
@@ -425,7 +317,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             }
           </nav>
 
-          <!-- Mobile theme toggle -->
+          <!-- Mobile theme toggle: flat track inside the mobile glass menu (no glass-on-glass) -->
           <div
             class={flex({
               justifyContent: "center",
@@ -434,100 +326,21 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
               pb: 6,
             })}
           >
-            <div
-              class={flex({
-                p: "3px",
-                mr: "-2px",
-                w: "fit-content",
-                alignItems: "center",
-                borderRadius: "full",
-                border: "1px solid token(colors.border.subtle)",
-              })}
-            >
-              <button
-                id="light-theme-button-mobile"
-                aria-label="Light theme"
-                title="Light theme"
-                data-theme-btn="light"
-                class={css({
-                  w: 8,
-                  h: 8,
-                  borderRadius: "full",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "text.secondary",
-                  transition: "color 0.15s ease-in-out, background-color 0.15s ease-in-out",
-                  _hover: { cursor: "pointer", color: "text.primary" },
-                  // Inset so the ring stays inside the switch instead of cutting its border.
-                  _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
-                })}
-              >
-                <svg width="16" height="16" stroke-linejoin="round" viewBox="0 0 16 16">
-                  <path
-                    fill-rule="evenodd"
-                    clip-rule="evenodd"
-                    d="M8.75 0.75V0H7.25V0.75V2V2.75H8.75V2V0.75ZM11.182 3.75732L11.7123 3.22699L12.0659 2.87344L12.5962 2.34311L13.6569 3.40377L13.1265 3.9341L12.773 4.28765L12.2426 4.81798L11.182 3.75732ZM8 10.5C9.38071 10.5 10.5 9.38071 10.5 8C10.5 6.61929 9.38071 5.5 8 5.5C6.61929 5.5 5.5 6.61929 5.5 8C5.5 9.38071 6.61929 10.5 8 10.5ZM8 12C10.2091 12 12 10.2091 12 8C12 5.79086 10.2091 4 8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12ZM13.25 7.25H14H15.25H16V8.75H15.25H14H13.25V7.25ZM0.75 7.25H0V8.75H0.75H2H2.75V7.25H2H0.75ZM2.87348 12.0659L2.34315 12.5962L3.40381 13.6569L3.93414 13.1265L4.28769 12.773L4.81802 12.2426L3.75736 11.182L3.22703 11.7123L2.87348 12.0659ZM3.75735 4.81798L3.22702 4.28765L2.87347 3.9341L2.34314 3.40377L3.4038 2.34311L3.93413 2.87344L4.28768 3.22699L4.81802 3.75732L3.75735 4.81798ZM12.0659 13.1265L12.5962 13.6569L13.6569 12.5962L13.1265 12.0659L12.773 11.7123L12.2426 11.182L11.182 12.2426L11.7123 12.773L12.0659 13.1265ZM8.75 13.25V14V15.25V16H7.25V15.25V14V13.25H8.75Z"
-                    fill="currentColor"></path>
-                </svg>
-              </button>
-              <button
-                id="system-theme-button-mobile"
-                aria-label="System theme"
-                title="System theme"
-                data-theme-btn="system"
-                class={css({
-                  w: 8,
-                  h: 8,
-                  borderRadius: "full",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "text.secondary",
-                  transition: "color 0.15s ease-in-out, background-color 0.15s ease-in-out",
-                  _hover: { cursor: "pointer", color: "text.primary" },
-                  // Inset so the ring stays inside the switch instead of cutting its border.
-                  _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
-                })}
-              >
-                <svg width="16" height="16" viewBox="0 0 16 16" stroke-linejoin="round">
-                  <path
-                    fill-rule="evenodd"
-                    clip-rule="evenodd"
-                    d="M0 2C0 1.44772 0.447715 1 1 1H15C15.5523 1 16 1.44772 16 2V10.5C16 11.0523 15.5523 11.5 15 11.5H8.75V14.5H9.75H10.5V16H9.75H6.25H5.5V14.5H6.25H7.25V11.5H1C0.447714 11.5 0 11.0523 0 10.5V2ZM1.5 2.5V10H14.5V2.5H1.5Z"
-                    fill="currentColor"></path>
-                </svg>
-              </button>
-              <button
-                id="dark-theme-button-mobile"
-                aria-label="Dark theme"
-                title="Dark theme"
-                data-theme-btn="dark"
-                class={css({
-                  w: 8,
-                  h: 8,
-                  borderRadius: "full",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "text.secondary",
-                  transition: "color 0.15s ease-in-out, background-color 0.15s ease-in-out",
-                  _hover: { cursor: "pointer", color: "text.primary" },
-                  // Inset so the ring stays inside the switch instead of cutting its border.
-                  _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
-                })}
-              >
-                <svg width="16" height="16" viewBox="0 0 16 16" stroke-linejoin="round">
-                  <path
-                    fill-rule="evenodd"
-                    clip-rule="evenodd"
-                    d="M1.5 8.00005C1.5 5.53089 2.99198 3.40932 5.12349 2.48889C4.88136 3.19858 4.75 3.95936 4.75 4.7501C4.75 8.61609 7.88401 11.7501 11.75 11.7501C11.8995 11.7501 12.048 11.7454 12.1953 11.7361C11.0955 13.1164 9.40047 14.0001 7.5 14.0001C4.18629 14.0001 1.5 11.3138 1.5 8.00005ZM6.41706 0.577759C2.78784 1.1031 0 4.22536 0 8.00005C0 12.1422 3.35786 15.5001 7.5 15.5001C10.5798 15.5001 13.2244 13.6438 14.3792 10.9921L13.4588 9.9797C12.9218 10.155 12.3478 10.2501 11.75 10.2501C8.71243 10.2501 6.25 7.78767 6.25 4.7501C6.25 3.63431 6.58146 2.59823 7.15111 1.73217L6.41706 0.577759ZM13.25 1V1.75V2.75L14.25 2.75H15V4.25H14.25H13.25V5.25V6H11.75V5.25V4.25H10.75L10 4.25V2.75H10.75L11.75 2.75V1.75V1H13.25Z"
-                    fill="currentColor"></path>
-                </svg>
-              </button>
-            </div>
+            <ThemeSwitch client:media="(width < 640px)" labels={dict.header.theme} embedded />
           </div>
         </div>
+      </div>
+    </div>
+
+      <!-- Desktop preferences: pinned to the far right of the viewport as standalone glass controls. -->
+      <div class={hstack({ gridColumn: { sm: 3 }, justifySelf: "end", gap: 2, hideBelow: "sm", flexShrink: 0 })}>
+        <LanguageMenu
+          client:media="(min-width: 640px)"
+          currentLocale={lang}
+          menuLabel={dict.header["menu-label"]}
+          languages={languageOptions}
+        />
+        <ThemeSwitch client:media="(min-width: 640px)" labels={dict.header.theme} />
       </div>
     </div>
   </header>
@@ -536,9 +349,12 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
 <style is:global>
   /* Elevate the header pill while it is on screen and either the page is
      scrolled away from the top (`.scrolled` is toggled on <html> in
-     head.astro) or the mobile menu is open. */
-  html.scrolled #header-wrapper[data-hidden="false"] #header-pill,
-  #header-wrapper[data-hidden="false"] #header-pill[data-open="true"] {
+     head.astro) or the mobile menu is open. Disabled once Liquid Glass renders
+     the surface, and re-enabled if it falls back to CSS. */
+  html.scrolled #header-wrapper[data-hidden="false"] #header-pill:not([data-lg-surface]),
+  #header-wrapper[data-hidden="false"] #header-pill[data-open="true"]:not([data-lg-surface]),
+  html.scrolled #header-wrapper[data-hidden="false"] #header-pill[data-lg-fallback],
+  #header-wrapper[data-hidden="false"] #header-pill[data-open="true"][data-lg-fallback] {
     /* `elevation.pill` already carries its own dark-mode variant, so this one
        declaration covers both themes. */
     box-shadow: var(--shadows-elevation-pill);
@@ -547,21 +363,68 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
   /* The pill only materialises once the page scrolls: at the very top it is
      fully transparent so the header sits directly on the paper canvas. The blur
      is toggled with it rather than left on — a permanent backdrop-filter would
-     smooth the canvas grain into a visibly clean pill-shaped patch. Conditions
-     match the elevation rule above: scrolled away from the top, or the mobile
-     menu open (an open menu needs a solid panel at any scroll position). */
-  html.scrolled #header-pill,
-  #header-pill[data-open="true"] {
+     smooth the canvas grain into a visibly clean pill-shaped patch. When Liquid
+     Glass is active on `#header-pill`, it draws the refraction and frost itself;
+     these rules remain as the pre-hydration and no-WebGL2 fallback. */
+  html.scrolled #header-pill:not([data-lg-surface]),
+  #header-pill[data-open="true"]:not([data-lg-surface]),
+  html.scrolled #header-pill[data-lg-fallback],
+  #header-pill[data-open="true"][data-lg-fallback] {
     background-color: var(--colors-bg-overlay);
     backdrop-filter: blur(16px);
   }
 
-  /* Selected theme in the light/system/dark switch. `data-theme-active` is set
-     by updateThemeButtons() below; both tokens carry their own dark variant, so
-     one rule covers both themes. */
-  #header-wrapper [data-theme-btn][data-theme-active="true"] {
-    background-color: var(--colors-bg-raised-hover);
-    color: var(--colors-text-primary);
+  /* Fade the Liquid Glass canvas in/out smoothly on scroll and mobile menu toggle. */
+  #header-pill > [data-lg-canvas] {
+    opacity: 0;
+    transition: opacity 350ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  #header-pill[data-glass-visible="true"] > [data-lg-canvas] {
+    opacity: 1;
+  }
+
+  /* Opening, the panel grows, the glass arrives once it is nearly full height, and
+     the links follow. */
+  #mobile-menu-content {
+    opacity: 0;
+    transition: opacity 100ms ease-out;
+  }
+
+  #header-pill[data-open="true"] #mobile-menu-content {
+    opacity: 1;
+    transition: opacity 200ms ease-out 180ms;
+  }
+
+  /* Closing plays that backwards: the links go first, then the glass dissolves while the
+     panel is still tall, and the rest of the collapse is not seen. Glass that outlasts it
+     flattens into a bar before it disappears. On a scrolled page the glass stays, and the
+     panel folds back into the bar. The script holds `data-closing` for the collapse. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* `ease`, the opening curve, reversed. */
+    #header-pill[data-closing] :is(#mobile-menu, #header-row) {
+      transition-timing-function: cubic-bezier(0.75, 0, 0.75, 0.9);
+    }
+
+    #header-pill[data-closing] > [data-lg-canvas] {
+      transition: opacity 180ms cubic-bezier(0.6, 0, 0.9, 0.6);
+    }
+
+    /* The same for the CSS surface that stands in for the glass. Its blur has to fade too,
+       or the page's text turns sharp behind the links. */
+    #header-pill[data-closing] {
+      transition-property: border-radius, box-shadow, background-color, backdrop-filter;
+      transition-duration: 180ms;
+      transition-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #header-pill > [data-lg-canvas],
+    #mobile-menu-content,
+    #header-pill[data-open="true"] #mobile-menu-content {
+      transition: none;
+    }
   }
 </style>
 
@@ -580,6 +443,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     let lastScrollY = 0;
     let scrollTimeout;
     let isMenuOpen = false;
+    let closingTimeout;
 
     // --- Scroll hide/show ---
     function handleScroll() {
@@ -588,7 +452,9 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       scrollTimeout = setTimeout(function () {
         const currentScrollY = window.scrollY;
         const diff = Math.abs(currentScrollY - lastScrollY);
-        if (currentScrollY > lastScrollY && diff > 50) {
+        // The language panel hangs from this header, so it stays while open.
+        const isPanelOpen = headerWrapper.querySelector('[aria-haspopup="menu"][aria-expanded="true"]') !== null;
+        if (currentScrollY > lastScrollY && diff > 50 && !isPanelOpen) {
           headerWrapper.style.transform = "translateY(-5rem)";
           headerWrapper.dataset.hidden = "true";
           if (isMenuOpen) closeMenu();
@@ -605,6 +471,8 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
     // --- Mobile menu toggle ---
     function openMenu() {
       isMenuOpen = true;
+      clearTimeout(closingTimeout);
+      delete headerPill.dataset.closing;
       headerPill.dataset.open = "true";
       mobileMenu.style.display = "grid";
       mobileMenu.style.gridTemplateRows = "1fr";
@@ -619,12 +487,17 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
 
     function closeMenu() {
       isMenuOpen = false;
+      // Before `data-open`, so the fades it starts use the closing timing. Outlasts the 300ms collapse.
+      headerPill.dataset.closing = "";
+      closingTimeout = setTimeout(function () {
+        delete headerPill.dataset.closing;
+      }, 320);
       headerPill.dataset.open = "false";
       mobileMenu.style.gridTemplateRows = "0fr";
       mobileMenu.inert = true;
       headerPill.style.borderRadius = "2rem";
-      headerRow.style.paddingTop = "7px";
-      headerRow.style.paddingInline = "12px";
+      headerRow.style.paddingTop = "";
+      headerRow.style.paddingInline = "";
       menuToggle.setAttribute("aria-expanded", "false");
       if (menuBarTop !== null) menuBarTop.style.transform = "translateY(-4px)";
       if (menuBarBottom !== null) menuBarBottom.style.transform = "translateY(4px)";
@@ -649,37 +522,167 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       if (window.innerWidth >= 640 && isMenuOpen) closeMenu();
     });
 
-    // --- Theme toggle visual state ---
-    // Marks the selected button with `data-theme-active`; the highlight itself
-    // is a CSS rule in this file's global style block, so the design token is
-    // referenced from CSS rather than assembled as a string here.
-    function updateThemeButtons() {
-      const theme = localStorage.getItem("theme") || "system";
-
-      document.querySelectorAll("[data-theme-btn]").forEach(function (btn) {
-        const isActive = btn.dataset.themeBtn === theme;
-        btn.dataset.themeActive = isActive ? "true" : "false";
-        btn.setAttribute("aria-pressed", isActive ? "true" : "false");
-      });
-    }
-
-    // Mobile theme buttons mirror desktop
-    ["light-theme-button-mobile", "system-theme-button-mobile", "dark-theme-button-mobile"].forEach(function (id) {
-      const btn = document.getElementById(id);
-      if (!btn) return;
-      btn.addEventListener("click", function () {
-        const desktopId = id.replace("-mobile", "");
-        const desktopBtn = document.getElementById(desktopId);
-        if (desktopBtn) desktopBtn.click();
-      });
-    });
-
-    updateThemeButtons();
-
-    // Re-run after theme changes
-    window.__themeToggleCallback = updateThemeButtons;
   }
 
   document.addEventListener("DOMContentLoaded", initHeader);
   document.addEventListener("astro:after-swap", initHeader);
+</script>
+
+<script>
+  import { createGlassScene, type GlassScene, type GlassSurfaceHandle } from "@moerat/liquid-glass";
+
+  /** The canvas's 350ms opacity transition, plus a frame. */
+  const GLASS_FADE_MS = 370;
+
+  /** One radius for the bar and the open menu. The bar is short enough for it to clamp to a
+   *  capsule; a literal "capsule" would turn the still-tall panel into a circle on closing. */
+  const GLASS_RADIUS = 30;
+
+  let cleanupHeaderGlass: (() => void) | null = null;
+
+  function readAppearance(): "light" | "dark" | "auto" {
+    const theme = localStorage.getItem("theme");
+    return theme === "light" || theme === "dark" ? theme : "auto";
+  }
+
+  function initHeaderGlass() {
+    cleanupHeaderGlass?.();
+    cleanupHeaderGlass = null;
+
+    const headerPill = document.getElementById("header-pill");
+    if (!headerPill) return;
+
+    let scene: GlassScene | null = null;
+    let surface: GlassSurfaceHandle | null = null;
+    let stopAnim: (() => void) | null = null;
+    let removeTimer: number | null = null;
+    let revealSeq = 0;
+    let wasOpen = headerPill.dataset.open === "true";
+
+    function ensureScene() {
+      if (!scene) {
+        scene = createGlassScene({
+          root: document.body,
+          material: "regular",
+          tintAmount: "default",
+          appearance: readAppearance(),
+          adaptive: false,
+        });
+      }
+      return scene;
+    }
+
+    function trackTransition() {
+      if (!scene) return;
+      stopAnim?.();
+      const until = performance.now() + 340;
+      stopAnim = scene.animate((now) => now < until);
+    }
+
+    function revealGlass(activeScene: GlassScene) {
+      if (!headerPill) return;
+      const seq = ++revealSeq;
+      const firstFrame = Promise.race([
+        activeScene.drawn(),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 80)),
+      ]);
+      // Commit opacity: 0 on the canvas first, then fade in once the first frame is ready.
+      requestAnimationFrame(() => {
+        void firstFrame.then(() => {
+          if (seq === revealSeq && surface && headerPill) {
+            headerPill.dataset.glassVisible = "true";
+          }
+        });
+      });
+    }
+
+    function hideGlass() {
+      if (!headerPill) return;
+      revealSeq += 1;
+      headerPill.dataset.glassVisible = "false";
+    }
+
+    function sync() {
+      if (!headerPill) return;
+      const isScrolled = document.documentElement.classList.contains("scrolled");
+      const isOpen = headerPill.dataset.open === "true";
+      const isActive = isScrolled || isOpen;
+      const openChanged = isOpen !== wasOpen;
+      wasOpen = isOpen;
+
+      if (removeTimer !== null) {
+        window.clearTimeout(removeTimer);
+        removeTimer = null;
+      }
+
+      if (isActive) {
+        if (!surface) {
+          const activeScene = ensureScene();
+          headerPill.dataset.glassVisible = "false";
+          surface = activeScene.addSurface(headerPill, {
+            material: "regular",
+            floating: true,
+            smoothing: 1,
+            radius: GLASS_RADIUS,
+            adaptive: false,
+          });
+          revealGlass(activeScene);
+        } else {
+          headerPill.dataset.glassVisible = "true";
+        }
+        if (openChanged) trackTransition();
+      } else if (surface) {
+        hideGlass();
+
+        // Nothing drawn yet (the first frame can take seconds) or no WebGL2: the library is
+        // painting its own CSS stand-in, which would sit there solid until the surface goes.
+        // Drop it now and let the pill's own background fade.
+        if (headerPill.hasAttribute("data-lg-fallback")) {
+          surface.remove();
+          surface = null;
+          return;
+        }
+
+        if (openChanged) trackTransition();
+        removeTimer = window.setTimeout(() => {
+          removeTimer = null;
+          if (!document.documentElement.classList.contains("scrolled") && headerPill.dataset.open !== "true") {
+            surface?.remove();
+            surface = null;
+          }
+        }, GLASS_FADE_MS);
+      }
+    }
+
+    function onThemeChange() {
+      scene?.configure({ appearance: readAppearance() });
+    }
+
+    const rootObserver = new MutationObserver(sync);
+    rootObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+    const pillObserver = new MutationObserver(sync);
+    pillObserver.observe(headerPill, { attributes: true, attributeFilter: ["data-open"] });
+
+    window.addEventListener("theme-preference-change", onThemeChange);
+    sync();
+
+    cleanupHeaderGlass = () => {
+      if (removeTimer !== null) window.clearTimeout(removeTimer);
+      stopAnim?.();
+      rootObserver.disconnect();
+      pillObserver.disconnect();
+      window.removeEventListener("theme-preference-change", onThemeChange);
+      surface?.remove();
+      surface = null;
+      scene?.destroy();
+      scene = null;
+    };
+  }
+
+  document.addEventListener("astro:before-swap", () => {
+    cleanupHeaderGlass?.();
+    cleanupHeaderGlass = null;
+  });
+  document.addEventListener("astro:page-load", initHeaderGlass);
 </script>
