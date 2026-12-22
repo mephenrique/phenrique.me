@@ -1,8 +1,7 @@
-import { GlassMenu, GlassMenuItem, GlassMenuPopup, GlassMenuTrigger, GlassScene } from "@moerat/liquid-glass/react";
-import { useThemePreference } from "./use-theme-preference";
+import { GlassMenuItem } from "@moerat/liquid-glass/react";
 
-import { css, cx } from "../../../styled-system/css";
-import { hstack } from "../../../styled-system/patterns";
+import { css } from "../../../styled-system/css";
+import HeaderMenu from "./header-menu";
 
 interface LanguageOption {
   id: string;
@@ -14,10 +13,6 @@ interface LanguageMenuProps {
   currentLocale: string;
   menuLabel: string;
   languages: LanguageOption[];
-  /** Popup alignment relative to the trigger. */
-  align?: "start" | "end";
-  /** Renders the active locale next to the globe, inside a pill-shaped trigger. */
-  withLabel?: boolean;
 }
 
 function GlobeIcon() {
@@ -25,8 +20,8 @@ function GlobeIcon() {
     <svg
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
-      width="20"
-      height="20"
+      width="18"
+      height="18"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -64,54 +59,24 @@ function CheckIcon() {
 }
 
 export default function LanguageMenu(props: LanguageMenuProps) {
-  const { align = "end", withLabel = false } = props;
-
-  const theme = useThemePreference();
-
   return (
-    <GlassScene captureClosest="body" appearance={theme === "system" ? "auto" : theme}>
-      <GlassMenu>
-        <GlassMenuTrigger
-          aria-label={props.menuLabel}
-          className={cx(
-            css({
-              h: 11,
-              cursor: "pointer",
-              _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px" },
-            }),
-            withLabel ? hstack({ px: 3, gap: 2, fontSize: "sm", textTransform: "uppercase" }) : css({ w: 11, p: 0 }),
-          )}
-        >
-          <GlobeIcon />
-          {withLabel && <span>{props.currentLocale}</span>}
-        </GlassMenuTrigger>
-        <GlassMenuPopup
-          aria-label={props.menuLabel}
-          align={align}
-          width={192}
+    <HeaderMenu label={props.menuLabel} icon={<GlobeIcon />}>
+      {props.languages.map((language) => (
+        <GlassMenuItem
+          key={language.id}
+          render={<a href={language.href} hrefLang={language.id} lang={language.id} />}
+          current={language.id === props.currentLocale}
+          detail={language.id === props.currentLocale && <CheckIcon />}
           className={css({
-            "--lg-menu-font": "400 1rem/1.375 var(--font-geist)",
-            "& [data-lg-menu-content]": { p: 2 },
+            "&[aria-current=page]:not([data-lg-menu-active])": { bg: "transparent!" },
+            px: 4,
+            py: 1,
+            _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
           })}
         >
-          {props.languages.map((language) => (
-            <GlassMenuItem
-              key={language.id}
-              render={<a href={language.href} hrefLang={language.id} lang={language.id} />}
-              current={language.id === props.currentLocale}
-              detail={language.id === props.currentLocale && <CheckIcon />}
-              className={css({
-                "&[aria-current=page]:not([data-lg-menu-active])": { bg: "transparent!" },
-                px: 4,
-                py: 1,
-                _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
-              })}
-            >
-              {language.name}
-            </GlassMenuItem>
-          ))}
-        </GlassMenuPopup>
-      </GlassMenu>
-    </GlassScene>
+          {language.name}
+        </GlassMenuItem>
+      ))}
+    </HeaderMenu>
   );
 }

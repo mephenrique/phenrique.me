@@ -5,6 +5,7 @@ import { flex, hstack, vstack } from "../../../styled-system/patterns";
 import type { MainDictionary } from "../../i18n/main/en.ts";
 import { languages } from "../../utils/constants.ts";
 import { localeSwitchHref, type Alternates, type Locale } from "../../utils/i18n-routes.ts";
+import ThemeMenu from "./theme-menu";
 import ThemeSwitch from "./theme-switch";
 import LanguageMenu from "./language-menu";
 import MobileLanguageSheet from "./mobile-language-sheet";
@@ -64,7 +65,6 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
         mx: "auto",
         w: { base: "full", sm: "fit-content" },
         alignItems: "center",
-        gap: { base: 0, sm: 2.5 },
       })}
     >
       <div
@@ -87,7 +87,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             alignItems: "center",
             py: { base: "8px", sm: "4px" },
             pl: { base: "12px", sm: "4px" },
-            pr: { base: "12px", sm: "14px" },
+            pr: { base: "12px", sm: "4px" },
             transition: "padding 0.3s ease",
           })}
         >
@@ -151,7 +151,7 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
         </div>
 
         <!-- Desktop nav -->
-        <nav class={hstack({ gap: 2, fontSize: "sm", pl: 3.5, pr: 1, hideBelow: "sm" })}>
+        <nav class={hstack({ gap: 0, fontSize: "sm", pl: 2.5, hideBelow: "sm" })}>
           {
             navLinks.map((link) => {
               const isActive = pathname.includes(link.path);
@@ -160,32 +160,25 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
                   href={getNavHref(link.path)}
                   aria-current={isActive ? "page" : undefined}
                   class={css({
-                    p: 1.5,
-                    position: "relative",
+                    // Same height and corners as the icon buttons, so the current
+                    // page's capsule sits concentric with the pill.
+                    h: "36px",
+                    px: 2.5,
+                    display: "flex",
+                    alignItems: "center",
+                    borderRadius: "full",
                     fontWeight: "medium",
                     color: "text.secondary",
                     transition: "color 0.15s ease-in-out",
                     // Hover must not borrow the accent: the accent means "you are here".
                     _hover: { color: "text.primary" },
-                    borderRadius: "sm",
-                    // 4px offset keeps the ring clear of the current-page dot below.
-                    _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "4px" },
-                    // Current page: accent text plus a dot, so the state does not
+                    _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
+                    // Current page: accent text on a capsule, so the state does not
                     // rest on colour alone.
                     _currentPage: {
                       color: "text.accent",
+                      bg: "bg.hover",
                       _hover: { color: "text.accent" },
-                      _after: {
-                        content: '""',
-                        position: "absolute",
-                        left: "50%",
-                        bottom: "-2px",
-                        w: 1,
-                        h: 1,
-                        borderRadius: "full",
-                        bg: "accent.default",
-                        transform: "translateX(-50%)",
-                      },
                     },
                   })}
                 >
@@ -195,6 +188,20 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             })
           }
         </nav>
+
+        <!-- Destinations | preferences. Flat buttons on the pill's own surface: the
+             pill is the header's only glass, so all of it appears on scroll as one. -->
+        <span aria-hidden="true" class={css({ w: "1px", h: 4, ml: 2, mr: 2, bg: "border.subtle", hideBelow: "sm" })}
+        ></span>
+        <div class={hstack({ gap: 0.5, hideBelow: "sm", flexShrink: 0 })}>
+          <LanguageMenu
+            client:media="(min-width: 640px)"
+            currentLocale={lang}
+            menuLabel={dict.header["menu-label"]}
+            languages={languageOptions}
+          />
+          <ThemeMenu client:media="(min-width: 640px)" labels={dict.header.theme} />
+        </div>
 
         <!-- Mobile controls -->
         <div class={hstack({ hideFrom: "sm", ml: "auto", gap: 2 })}>
@@ -331,23 +338,11 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
               pb: 6,
             })}
           >
-            <ThemeSwitch client:media="(width < 640px)" labels={dict.header.theme} embedded />
+            <ThemeSwitch client:media="(width < 640px)" labels={dict.header.theme} />
           </div>
         </div>
       </div>
     </div>
-
-      <!-- Desktop sibling glass islands: language menu + theme toggle stay outside
-           `#header-pill` so scrolling never stacks glass on top of glass. -->
-      <div class={hstack({ gap: 2, hideBelow: "sm", flexShrink: 0 })}>
-        <LanguageMenu
-          client:media="(min-width: 640px)"
-          currentLocale={lang}
-          menuLabel={dict.header["menu-label"]}
-          languages={languageOptions}
-        />
-        <ThemeSwitch client:media="(min-width: 640px)" labels={dict.header.theme} />
-      </div>
     </div>
   </header>
 </div>
@@ -420,7 +415,9 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
       scrollTimeout = setTimeout(function () {
         const currentScrollY = window.scrollY;
         const diff = Math.abs(currentScrollY - lastScrollY);
-        if (currentScrollY > lastScrollY && diff > 50) {
+        // The language and theme panels hang from this header, so it stays while one is open.
+        const isPanelOpen = headerRow.querySelector('[aria-haspopup="menu"][aria-expanded="true"]') !== null;
+        if (currentScrollY > lastScrollY && diff > 50 && !isPanelOpen) {
           headerWrapper.style.transform = "translateY(-5rem)";
           headerWrapper.dataset.hidden = "true";
           if (isMenuOpen) closeMenu();

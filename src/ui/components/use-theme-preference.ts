@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
 
-function readPreference() {
+export const themes = ["light", "system", "dark"] as const;
+export type ThemePreference = (typeof themes)[number];
+
+function readPreference(): ThemePreference {
   const theme = localStorage.getItem("theme");
   return theme === "light" || theme === "dark" ? theme : "system";
 }
@@ -12,4 +15,9 @@ function subscribe(update: () => void) {
 
 export function useThemePreference() {
   return useSyncExternalStore(subscribe, readPreference, () => "system" as const);
+}
+
+export function selectTheme(theme: ThemePreference) {
+  localStorage.setItem("theme", theme);
+  window.dispatchEvent(new Event("theme-preference-change"));
 }
