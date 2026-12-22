@@ -10,6 +10,7 @@ const dict: MainDictionary = {
     "writing-label": "Escrita",
     "soon-label": "Em breve",
     "menu-label": "Idioma",
+    "cancel-label": "Cancelar",
     theme: { label: "Tema", light: "Tema claro", system: "Tema do sistema", dark: "Tema escuro" },
   },
   footer: {

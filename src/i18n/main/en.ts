@@ -8,6 +8,7 @@ export interface MainDictionary {
     "writing-label": string;
     "soon-label": string;
     "menu-label": string;
+    "cancel-label": string;
     theme: { label: string; light: string; system: string; dark: string };
   };
   footer: {
@@ -27,6 +28,7 @@ const dict: MainDictionary = {
     "writing-label": "Writing",
     "soon-label": "Soon",
     "menu-label": "Languages",
+    "cancel-label": "Cancel",
     theme: { label: "Theme", light: "Light theme", system: "System theme", dark: "Dark theme" },
   },
   footer: {

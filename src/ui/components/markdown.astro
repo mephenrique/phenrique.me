@@ -5,7 +5,7 @@ import { dictionaryFor, parseContent } from "../../utils/comark";
 import { flattenToc, TOC_MIN_ENTRIES } from "../../utils/toc";
 import { createProseComponents } from "./prose";
 import TocRail from "./toc/toc-rail.tsx";
-import TocSheet from "./toc/toc-sheet.tsx";
+import TocPill from "./toc/toc-pill.tsx";
 
 interface Props {
   /**
@@ -49,11 +49,7 @@ const tocLabel = dictionaryFor(resolvedLocale)["toc-label"];
     <>
       <TocRail client:media="(min-width: 80rem) and (hover: hover)" entries={tocEntries} label={tocLabel} />
       {/* The inverse of the rail's media query: hydrated only where the rail is not drawn. */}
-      <TocSheet
-        client:media="not all and (min-width: 80rem) and (hover: hover)"
-        entries={tocEntries}
-        label={tocLabel}
-      />
+      <TocPill client:media="not all and (min-width: 80rem) and (hover: hover)" entries={tocEntries} label={tocLabel} />
     </>
   )
 }

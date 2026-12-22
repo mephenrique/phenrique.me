@@ -4,7 +4,7 @@ import type { Toc, TocLink } from "comark/plugins/toc";
  * One row of a table of contents: flat, in document order.
  *
  * `comark/plugins/toc` nests each `h3` under its `h2`. Both renderers here — the
- * desktop rail and the mobile sheet — draw one row per heading and only need the
+ * desktop rail and the mobile pill — draw one row per heading and only need the
  * level to indent it, so the tree is flattened once at build time.
  */
 export interface TocEntry {

@@ -196,7 +196,7 @@ export default defineConfig({
             track: { value: { base: "{colors.paper.400}", _dark: "{colors.graphite.800}" } },
             // Blurred header pill. Alpha is required for the backdrop-filter.
             overlay: { value: { base: "rgba(250, 250, 249, 0.5)", _dark: "rgba(25, 27, 30, 0.55)" } },
-            // Modal backdrop behind a sheet.
+            // Modal backdrop.
             scrim: { value: { base: "rgba(10, 10, 10, 0.32)", _dark: "rgba(0, 0, 0, 0.5)" } },
             // Radial bloom behind the home hero; invisible by design in light mode.
             bloom: { value: { base: "rgba(255, 255, 255, 0)", _dark: "rgba(255, 255, 255, 0.03)" } },
@@ -297,15 +297,6 @@ export default defineConfig({
               green: { value: "{colors.govbr.green}" },
               yellow: { value: "{colors.govbr.yellow}" },
             },
-          },
-
-          /** iOS-style bottom sheet with inset grouped lists. The card is always
-           *  lighter than the backdrop it sits on, in both themes. */
-          sheet: {
-            bg: { value: { base: "{colors.paper.200}", _dark: "{colors.graphite.900}" } },
-            group: { value: { base: "{colors.paper.50}", _dark: "{colors.graphite.850}" } },
-            groupActive: { value: { base: "{colors.paper.300}", _dark: "{colors.graphite.800}" } },
-            grabber: { value: { base: "rgba(10, 10, 10, 0.18)", _dark: "rgba(255, 255, 255, 0.22)" } },
           },
 
           /** Content classification. `surface` + `text` (+ `border`) are a
@@ -420,40 +411,6 @@ export default defineConfig({
               value: {
                 base: "0 0 0 1px rgba(119, 119, 119, 0.08), 0 2px 2px -0.5px rgba(119, 119, 119, 0.08)",
                 _dark: "0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 2px -0.5px rgba(0, 0, 0, 0.4)",
-              },
-            },
-            /** Side sheet (left/right/top). */
-            sheet: {
-              value: {
-                base: "0 -16px 48px rgba(10, 10, 10, 0.18)",
-                _dark: "0 -16px 48px rgba(0, 0, 0, 0.5)",
-              },
-            },
-            /** Bottom sheet: a hairline top edge plus an upward cast. */
-            sheetBottom: {
-              value: {
-                base: "0 -0.5px 0 rgba(10, 10, 10, 0.08), 0 -20px 60px rgba(10, 10, 10, 0.24)",
-                _dark: "0 -0.5px 0 rgba(255, 255, 255, 0.08), 0 -20px 60px rgba(0, 0, 0, 0.6)",
-              },
-            },
-            /**
-             * Circular control lifted off a sheet surface. Mirrors the header
-             * pill: a cool-tinted ambient cast in light mode, and in dark mode a
-             * deeper black cast plus a hairline rim of light, since the tint
-             * disappears against a dark canvas.
-             */
-            control: {
-              value: {
-                base: "rgba(255, 255, 255, 0.55) 0 10px 24px 0, rgba(156, 165, 178, 0.35) 0 2px 6px 0, rgba(255, 255, 255, 0.06) 0 0 0 1px",
-                _dark:
-                  "rgba(0, 0, 0, 0.55) 0 10px 24px 0, rgba(0, 0, 0, 0.35) 0 2px 6px 0, rgba(255, 255, 255, 0.06) 0 0 0 1px",
-              },
-            },
-            /** Same control settled toward the surface while held down. */
-            controlPressed: {
-              value: {
-                base: "rgba(17, 12, 46, 0.12) 0 2px 6px 0",
-                _dark: "rgba(0, 0, 0, 0.45) 0 2px 6px 0, rgba(255, 255, 255, 0.06) 0 0 0 1px",
               },
             },
           },

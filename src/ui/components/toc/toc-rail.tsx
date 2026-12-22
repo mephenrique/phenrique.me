@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { GlassPopover, GlassPopoverPopup, GlassPopoverTrigger, GlassScene } from "@moerat/liquid-glass/react";
+import { GlassPopover, GlassPopoverTrigger, GlassScene } from "@moerat/liquid-glass/react";
 
 import { css } from "../../../../styled-system/css";
 import { trackReadingPosition, type TocEntry } from "../../../utils/toc.ts";
 import { useThemePreference } from "../use-theme-preference";
+import TocPanel from "./toc-panel.tsx";
 
 interface TocRailProps {
   entries: TocEntry[];
@@ -17,16 +18,14 @@ interface TocRailProps {
  *
  * It lives at the viewport edge rather than in the article's gutter because the gutter is the
  * `wide` grid track that tables and figures break out into. Only where a real pointer can hover;
- * everything else gets the reading pill (`toc-sheet.tsx`), hydrated with the inverse of this media
+ * everything else gets the reading pill (`toc-pill.tsx`), hydrated with the inverse of this media
  * query. Panda extracts styles statically, so the query is written out in both places.
- *
- * A nonmodal popover, not a menu: its rows are navigation, so they stay links in the tab order.
  */
 export default function TocRail({ entries, label }: TocRailProps) {
   const theme = useThemePreference();
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const openedByKeyboard = useRef(false);
 
   useEffect(
     () =>
@@ -36,15 +35,6 @@ export default function TocRail({ entries, label }: TocRailProps) {
       ),
     [entries],
   );
-
-  // Start on the section being read, not the first row; in a long outline this also scrolls to it.
-  useEffect(() => {
-    if (!open) return;
-    const target =
-      panelRef.current?.querySelector<HTMLElement>("a[aria-current]") ?? panelRef.current?.querySelector("a");
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: "nearest", behavior: "instant" });
-  }, [open]);
 
   return (
     <nav
@@ -69,6 +59,9 @@ export default function TocRail({ entries, label }: TocRailProps) {
           <GlassPopoverTrigger
             aria-label={label}
             title={label}
+            onClick={(event) => {
+              openedByKeyboard.current = event.detail === 0;
+            }}
             labelsInGlass={false}
             // Follow the theme, not whatever scrolls behind the capsule.
             adaptive={false}
@@ -111,72 +104,17 @@ export default function TocRail({ entries, label }: TocRailProps) {
               ))}
             </span>
           </GlassPopoverTrigger>
-          <GlassPopoverPopup
-            ref={panelRef}
-            aria-label={label}
+          <TocPanel
+            entries={entries}
+            label={label}
+            activeId={activeId}
+            open={open}
+            onClose={() => setOpen(false)}
+            openedByKeyboard={openedByKeyboard}
             side="right"
-            align="center"
-            replaceTrigger
-            autoFocus={false}
-            adaptive={false}
             width={288}
             maxHeight={528}
-            className={css({
-              "--lg-popover-font": "400 0.875rem/1.35 var(--font-geist)",
-              // The CSS reset outranks the library's own padding.
-              "& [data-lg-popover-content]": { p: 2, gap: 0 },
-            })}
-          >
-            {/* The panel is already named by `aria-label`; this is its visible twin. */}
-            <p aria-hidden="true" className={css({ px: 3, py: 1.5, fontSize: "xs", color: "text.muted" })}>
-              {label}
-            </p>
-            <ol className={css({ listStyle: "none" })}>
-              {entries.map((entry) => (
-                <li key={entry.id}>
-                  <a
-                    href={`#${entry.id}`}
-                    data-depth={entry.depth}
-                    aria-current={entry.id === activeId ? "location" : undefined}
-                    onClick={() => setOpen(false)}
-                    className={css({
-                      position: "relative",
-                      display: "flex",
-                      minH: "36px",
-                      alignItems: "center",
-                      px: 3,
-                      py: 1.5,
-                      // Concentric with the panel: its 24px radius less the 8px padding.
-                      borderRadius: "16px",
-                      color: "text.secondary",
-                      textDecoration: "none",
-                      textWrap: "pretty",
-                      transition: "color 0.15s ease-out, background-color 0.15s ease-out",
-                      "&[data-depth='3']": { pl: 6 },
-                      _hover: { color: "text.primary", bg: "bg.hover" },
-                      // The capsule's active tick, repeated beside the title: a fill would read as hover.
-                      "&[aria-current]": {
-                        color: "text.primary",
-                        fontWeight: "medium",
-                        _before: {
-                          content: '""',
-                          position: "absolute",
-                          left: 1,
-                          w: "2px",
-                          h: 3.5,
-                          borderRadius: "full",
-                          bg: "accent.default",
-                        },
-                      },
-                      _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
-                    })}
-                  >
-                    {entry.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </GlassPopoverPopup>
+          />
         </GlassPopover>
       </GlassScene>
     </nav>

@@ -194,9 +194,10 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
         <!-- Mobile controls -->
         <div class={hstack({ hideFrom: "sm", ml: "auto", gap: 2 })}>
           <MobileLanguageSheet
-            client:load
+            client:media="(width < 640px)"
             currentLocale={lang}
             menuLabel={dict.header["menu-label"]}
+            cancelLabel={dict.header["cancel-label"]}
             languages={languageOptions}
           />
           <button
@@ -625,6 +626,10 @@ const isHomePage = pathname === "/" || pathname === `/${lang}` || pathname === `
             smoothing: 1,
             radius: GLASS_RADIUS,
             adaptive: false,
+            // Keep the open menu's canvas when the panel collapses. Otherwise the canvas is resized
+            // after the collapse, and iOS can show the bar's new picture stretched over the old,
+            // taller box: glass hanging below the header.
+            steady: true,
           });
           revealGlass(activeScene);
         } else {
