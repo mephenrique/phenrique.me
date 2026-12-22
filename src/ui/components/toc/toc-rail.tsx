@@ -72,7 +72,7 @@ export default function TocRail({ entries, label }: TocRailProps) {
               minH: "44px",
               px: 3,
               py: 4,
-              justifyContent: "flex-start",
+              justifyContent: "center",
               borderRadius: "22px",
               cursor: "pointer",
               _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px" },
@@ -88,6 +88,8 @@ export default function TocRail({ entries, label }: TocRailProps) {
                     display: "flex",
                     h: 2.5,
                     alignItems: "center",
+                    // On the capsule's axis, so it stays balanced before any section is active.
+                    justifyContent: "center",
                     _before: {
                       content: '""',
                       w: 3,
