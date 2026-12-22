@@ -24,4 +24,6 @@ export interface ProseDictionary {
   "top-label": string;
   /** Table of contents: its accessible name, and the panel's title. */
   "toc-label": string;
+  /** Read by screen readers after a link that opens in a new tab. */
+  "new-tab": string;
 }

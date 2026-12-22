@@ -1,5 +1,6 @@
 ---
 import { css, cx, type Styles } from "../../../styled-system/css";
+import { dictionaryFor } from "../../utils/comark";
 
 type Variant = "primary" | "secondary";
 type Icon = "arrow" | "download" | "none";
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const { href, variant = "primary", icon = "none", external = false, label, styles } = Astro.props;
+const newTab = dictionaryFor(Astro.currentLocale ?? "en")["new-tab"];
 
 // Shared geometry. The button is sized from its own type rather than a fixed
 // height, so it stays proportionate if a caller sets a different font size.
@@ -121,5 +123,5 @@ const glyph = css({ flexShrink: 0, mt: "-1px" });
       </svg>
     ) : null
   }
-  {external ? <span class="sr-only"> (opens in a new tab)</span> : null}
+  {external ? <span class="sr-only"> {newTab}</span> : null}
 </a>

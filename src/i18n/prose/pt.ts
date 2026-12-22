@@ -10,6 +10,7 @@ const pt: ProseDictionary = {
   "aside-label": "À parte",
   "toc-label": "Nesta página",
   "top-label": "Voltar ao topo",
+  "new-tab": "(abre em uma nova aba)",
 };
 
 export default pt;

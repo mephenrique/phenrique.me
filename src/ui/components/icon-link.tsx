@@ -1,6 +1,7 @@
 import { Children, type AnchorHTMLAttributes, type ReactNode } from "react";
 
 import { css } from "../../../styled-system/css";
+import type { ProseDictionary } from "../../i18n/prose/types.ts";
 import { iconForHref, isInternalHref } from "../../utils/link-icons.ts";
 
 /**
@@ -68,53 +69,55 @@ function splitLeadingWord(children: ReactNode): { lead: string; rest: ReactNode[
  * official colours, switching between light and dark versions where the brand
  * publishes both; unbranded marks can still inherit `currentColor`.
  */
-export default function IconLink({ children, ...props }: Props) {
-  const { href } = props;
-  const icon = iconForHref(href);
-  const external = href !== undefined && !isInternalHref(href) && !href.startsWith("mailto:");
+export function createIconLink(dictionary: ProseDictionary) {
+  return function IconLink({ children, ...props }: Props) {
+    const { href } = props;
+    const icon = iconForHref(href);
+    const external = href !== undefined && !isInternalHref(href) && !href.startsWith("mailto:");
 
-  // The anchor stays `inline` so long link text still wraps normally inside a
-  // paragraph; only the glyph and its first word form a box.
-  const anchorProps = {
-    ...props,
-    ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}),
-  };
+    // The anchor stays `inline` so long link text still wraps normally inside a
+    // paragraph; only the glyph and its first word form a box.
+    const anchorProps = {
+      ...props,
+      ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}),
+    };
 
-  if (icon === null) {
+    if (icon === null) {
+      return (
+        <a {...anchorProps}>
+          {children}
+          {external && <span className="sr-only"> {dictionary["new-tab"]}</span>}
+        </a>
+      );
+    }
+
+    // The mark is decorative: the link text already names the destination, so
+    // announcing it again would only add noise.
+    const glyph = (
+      <span
+        aria-hidden="true"
+        className={icon.wide ? `${glyphStyles} ${wideGlyphStyles}` : glyphStyles}
+        dangerouslySetInnerHTML={{ __html: icon.svg }}
+      />
+    );
+    const split = splitLeadingWord(children);
+
     return (
       <a {...anchorProps}>
-        {children}
-        {external && <span className="sr-only"> (opens in a new tab)</span>}
+        {split === null ? (
+          <span className={leadStyles}>{glyph}</span>
+        ) : (
+          <>
+            <span className={leadStyles}>
+              {glyph}
+              {split.lead}
+            </span>
+            {split.rest}
+          </>
+        )}
+        {split !== null ? null : children}
+        {external && <span className="sr-only"> {dictionary["new-tab"]}</span>}
       </a>
     );
-  }
-
-  // The mark is decorative: the link text already names the destination, so
-  // announcing it again would only add noise.
-  const glyph = (
-    <span
-      aria-hidden="true"
-      className={icon.wide ? `${glyphStyles} ${wideGlyphStyles}` : glyphStyles}
-      dangerouslySetInnerHTML={{ __html: icon.svg }}
-    />
-  );
-  const split = splitLeadingWord(children);
-
-  return (
-    <a {...anchorProps}>
-      {split === null ? (
-        <span className={leadStyles}>{glyph}</span>
-      ) : (
-        <>
-          <span className={leadStyles}>
-            {glyph}
-            {split.lead}
-          </span>
-          {split.rest}
-        </>
-      )}
-      {split !== null ? null : children}
-      {external && <span className="sr-only"> (opens in a new tab)</span>}
-    </a>
-  );
+  };
 }
