@@ -66,7 +66,7 @@ languages:
     level: "Beginner"
 ---
 
-I'm a product-minded software engineer with :yoe years of experience. I take messy, manual operational workflows and turn them into software products people can use to make their work faster, easier, and more reliable.
+I'm a product-minded software engineer with :yoe years of experience building for the web. I take messy, manual operational workflows and turn them into tailored, polished software products people can use to make their work faster, easier, and more reliable.
 
 ::callout{type="note" title="Where I do my best work"}
 I do my best work on small teams and highly collaborative teams that have autonomy and ownership over what they build. The roles that fit me best:

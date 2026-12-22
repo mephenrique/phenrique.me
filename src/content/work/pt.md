@@ -66,7 +66,7 @@ languages:
     level: "Iniciante"
 ---
 
-Sou um engenheiro de software orientado a produto, com :yoe anos de experiência. Transformo fluxos operacionais manuais e desorganizados em produtos de software que as pessoas usam para tornar seu trabalho mais rápido, fácil e confiável.
+Sou um engenheiro de software orientado a produto, com :yoe anos de experiência construindo para a web. Transformo fluxos operacionais manuais e desorganizados em produtos de software sob medida e refinados que as pessoas usam para tornar seu trabalho mais rápido, fácil e confiável.
 
 ::callout{type="note" title="Onde rendo melhor"}
 Rendo melhor em times pequenos e equipes altamente colaborativas que têm autonomia e ownership sobre o que constroem. Os papéis em que mais me encaixo:
