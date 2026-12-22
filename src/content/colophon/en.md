@@ -9,7 +9,7 @@ A colophon is a statement of publication — a tradition in bookmaking and print
 
 Good typography is the backbone of comfortable, focused reading. This site pairs typefaces loaded via Astro's self-hosted font pipeline, ensuring zero third-party tracking, privacy by default, and no layout shifts:
 
-- **Fraunces**: Used for display headings and article titles. A variable serif inspired by early 20th-century typefaces, configured with custom variable axes for a warm, soft touch (`SOFT: 100`, `WONK: 1`).
+- **Fraunces**: Used for display headings and article titles. A variable serif inspired by early 20th-century typefaces, configured with custom variable axes for a warm, soft touch (`SOFT: 50`, `WONK: 1`).
 - **Geist**: The primary typeface for all body copy, navigation, and prose. Designed for legibility, precision, and geometric rhythm.
 - **Geist Mono**: Used for code blocks, commit hashes, metadata badges, and technical labels.
 - **Instrument Serif**: Reserved for subtle editorial accents and hero moments.
@@ -19,6 +19,7 @@ Good typography is the backbone of comfortable, focused reading. This site pairs
 The aesthetic of this site is rooted in tactile, paper-like materials rather than flat, sterile digital canvases.
 
 - **Canvas & Grain**. The light theme pairs a fine paper grain with an off-white background. In dark mode, cards sit one shade above a cool graphite canvas. Cobalt marks links, keyboard focus and the current page.
+- **Paper & Glass**: Content is paper; the controls that float over it are glass. The header, menus and table of contents bend and blur the page behind them, while text, cards and code stay solid and still.
 - **Semantic Tokens**: Every color is expressed through Panda CSS semantic roles (`bg.*`, `text.*`, `border.*`, `accent.*`, `status.*`). No raw hex values or ad-hoc transparency are used in components.
 - **Accessible Contrast**: Headings and body copy meet WCAG AA standards, with focus indicators explicitly styled using `border.focus` for keyboard accessibility.
 
@@ -30,6 +31,7 @@ This website is statically pre-rendered, prioritizing minimal client-side JavaSc
 
 - **Framework**: [Astro](https://astro.build), operating in static output mode.
 - **Styling**: [Panda CSS](https://panda-css.com), generating build-time CSS with zero runtime overhead.
+- **Interactive Controls**: Small [React](https://react.dev) islands, with glass drawn in WebGL by [Liquid Glass](https://github.com/unzoid/liquid-glass). Without WebGL, they fall back to plain CSS.
 - **Content & Markdown**: Astro Content Layer with Markdown parsed and rendered by [Comark](https://comark.dev).
 - **Hosting**: Deployed globally on [Vercel](https://vercel.com).
 - **Analytics**: Privacy-friendly analytics with zero tracking cookies or invasive finger-printing.
@@ -38,7 +40,7 @@ This website is statically pre-rendered, prioritizing minimal client-side JavaSc
 
 Where AI is used on this site, where it is not, and how these pages are made readable by agents, is set out on its own page: [AI](/ai).
 
-The short version: the prose is entirely human-authored, and every document here is also published as plain Markdown for machines that would rather not parse a stylesheet.
+The short version: the ideas and drafts are mine, with AI at most suggesting corrections and phrasing, and every document here is also published as plain Markdown for machines that would rather not parse a stylesheet.
 
 ## License & Excerpts
 
