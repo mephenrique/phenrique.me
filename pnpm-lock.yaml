@@ -38,8 +38,8 @@ importers:
         specifier: ^0.6.2
         version: 0.6.2(react@19.3.1)(shiki@4.6.0)
       '@moerat/liquid-glass':
-        specifier: file:vendor/moerat-liquid-glass-b9844c3.tgz
-        version: file:vendor/moerat-liquid-glass-b9844c3.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/moerat-liquid-glass-918891d.tgz
+        version: file:vendor/moerat-liquid-glass-918891d.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -825,8 +825,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  '@moerat/liquid-glass@file:vendor/moerat-liquid-glass-b9844c3.tgz':
-    resolution: {integrity: sha512-Q+fyBMK18Ks6/nuk10ZcE242Yi51SjbhZE0bDz5s6mcZVnuYrtbZHDUifTWZFyHly6pG5fSjeE2yK7POkaZRsg==, tarball: file:vendor/moerat-liquid-glass-b9844c3.tgz}
+  '@moerat/liquid-glass@file:vendor/moerat-liquid-glass-918891d.tgz':
+    resolution: {integrity: sha512-SVGC9ivbRL14tYys1lWgnMYzhJjyS4KwZ0YcbfLqPWiY6utnFoeBktmFoEk0zaqiCvRE4yO4cfWDdGHTvn2miA==, tarball: file:vendor/moerat-liquid-glass-918891d.tgz}
     version: 0.1.0
     peerDependencies:
       react: '>=19.0.0'
@@ -4396,7 +4396,7 @@ snapshots:
       - encoding
       - supports-color
 
-  '@moerat/liquid-glass@file:vendor/moerat-liquid-glass-b9844c3.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@moerat/liquid-glass@file:vendor/moerat-liquid-glass-918891d.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
