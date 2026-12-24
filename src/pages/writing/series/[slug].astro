@@ -1,0 +1,16 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+
+import SeriesView from "../../../views/writing/series.astro";
+import { seriesForLocale } from "../../../utils/series.ts";
+import dict from "../../../i18n/writing/en";
+
+export async function getStaticPaths() {
+  const entries = seriesForLocale(await getCollection("series"), "en");
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: entry }));
+}
+
+type Props = CollectionEntry<"series">;
+---
+
+<SeriesView entry={Astro.props} indexHref="/writing/series" dict={dict} />

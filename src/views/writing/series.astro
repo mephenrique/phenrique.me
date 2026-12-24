@@ -1,0 +1,87 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+
+import { css } from "../../../styled-system/css";
+import type { WritingDictionary } from "../../i18n/writing/types.ts";
+import MainLayout from "../../layouts/main-layout.astro";
+import BackToPrev from "../../ui/components/back-to-prev.astro";
+import Container from "../../ui/components/container.astro";
+import Markdown from "../../ui/components/markdown.astro";
+import { resolveSeries, seriesAlternates } from "../../utils/series.ts";
+import SeriesParts from "./_components/series-parts.astro";
+
+interface Props {
+  entry: CollectionEntry<"series">;
+  /** Href of the index of series. */
+  indexHref: string;
+  dict: WritingDictionary;
+}
+
+const { entry, indexHref, dict } = Astro.props;
+const { locale } = entry.data;
+const series = resolveSeries(entry, await getCollection("writing"));
+const alternates = seriesAlternates(await getCollection("series"), entry);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWorkSeries",
+  name: series.title,
+  description: series.description,
+  inLanguage: locale,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+};
+---
+
+<MainLayout title={series.title} description={series.description} lang={locale} alternates={alternates} jsonLd={jsonLd}>
+  <Container styles={css.raw({ py: { base: 24, sm: 32 }, maxWidth: { base: "full", sm: "3xl", lg: "5xl" } })}>
+    <div class="animate prose-column">
+      <BackToPrev href={indexHref} label={dict.series["back-to-index"]} />
+    </div>
+
+    <header class={`animate prose-column ${css({ mt: 10 })}`}>
+      <p class={css({ fontSize: "sm", color: "text.muted" })}>
+        {`${dict.series.label} • ${series.parts.length} ${dict.series.parts}`}
+      </p>
+      <h1
+        class={`fraunces-font ${css({
+          mt: 2,
+          fontSize: "4xl",
+          fontWeight: "semibold",
+          lineHeight: "1.2",
+          letterSpacing: "-0.015em",
+          textWrap: "balance",
+          color: "text.primary",
+        })}`}
+      >
+        {series.title}
+      </h1>
+      <p class={css({ mt: 4, fontSize: "lg", lineHeight: "1.6", textWrap: "pretty", color: "text.secondary" })}>
+        {series.description}
+      </p>
+    </header>
+
+    <section
+      aria-labelledby="reading-order"
+      class={`animate prose-column ${css({
+        mt: 10,
+        pt: 6,
+        borderTop: "1px solid token(colors.border.hairline)",
+      })}`}
+    >
+      <h2 id="reading-order" class={css({ mb: 2, fontSize: "sm", fontWeight: "medium", color: "text.muted" })}>
+        {dict.series["reading-order"]}
+      </h2>
+      <SeriesParts parts={series.parts} dict={dict} detailed />
+    </section>
+
+    <div
+      class={`animate prose-column ${css({
+        mt: 6,
+        pt: 6,
+        borderTop: "1px solid token(colors.border.hairline)",
+      })}`}
+    >
+      <Markdown body={entry.body} class="prose" locale={locale} />
+    </div>
+  </Container>
+</MainLayout>

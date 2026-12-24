@@ -6,14 +6,15 @@ interface Props {
   href: string;
   title: string;
   draftLabel?: string;
-  /** "Note", in the unfiltered index. Articles are the default and carry none. */
-  kindLabel?: string;
-  date: string;
-  dateTime: string;
+  /** Metadata after the date: "Note", "Part 1 of 3". */
+  labels?: string[];
+  /** Unset on a series, which has no date of its own. */
+  date?: string;
+  dateTime?: string;
   description: string;
 }
 
-const { href, title, date, dateTime, description, draftLabel, kindLabel } = Astro.props;
+const { href, title, date, dateTime, description, draftLabel, labels = [] } = Astro.props;
 ---
 
 <a
@@ -72,14 +73,14 @@ const { href, title, date, dateTime, description, draftLabel, kindLabel } = Astr
       */
     }
     <span class={css({ display: "flex", alignItems: "center", gap: 1.5, flexShrink: 0 })}>
-      <time datetime={dateTime}>{date}</time>
+      {date && <time datetime={dateTime}>{date}</time>}
       {
-        kindLabel && (
+        labels.map((label, index) => (
           <span>
-            <span aria-hidden="true">·&nbsp;</span>
-            {kindLabel}
+            {(date || index > 0) && <span aria-hidden="true">·&nbsp;</span>}
+            {label}
           </span>
-        )
+        ))
       }
       {draftLabel && <DraftBadge label={draftLabel} />}
     </span>

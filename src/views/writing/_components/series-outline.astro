@@ -1,0 +1,117 @@
+---
+import { css } from "../../../../styled-system/css";
+import type { WritingDictionary } from "../../../i18n/writing/types.ts";
+import type { SeriesPosition } from "../../../utils/series.ts";
+import SeriesParts from "./series-parts.astro";
+
+interface Props {
+  position: SeriesPosition;
+  dict: WritingDictionary;
+}
+
+const { position, dict } = Astro.props;
+const { series, part } = position;
+
+/*
+  One line between the title and the text: where this article sits, and the rest
+  of the series a click away. Closed by default, because a reader who arrived
+  from a search came for this article, not for the list.
+
+  A native `details`: no script, and find-in-page still reaches the titles.
+*/
+---
+
+<nav aria-label={dict.series["reading-order"]}>
+  <details
+    class={css({
+      borderBlock: "1px solid token(colors.border.hairline)",
+      fontSize: "sm",
+      interpolateSize: "allow-keywords",
+      // Browsers without `::details-content` open it at once, which is fine.
+      "&::details-content": {
+        blockSize: "0",
+        overflow: "clip",
+        // Room for the rows' hanging hover, which `clip` would cut at the edge.
+        overflowClipMargin: "12px",
+        opacity: 0,
+        transition:
+          "block-size 0.2s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.2s ease, content-visibility 0.2s allow-discrete",
+      },
+      "&[open]::details-content": { blockSize: "auto", opacity: 1 },
+      "@media (prefers-reduced-motion: reduce)": { "&::details-content": { transition: "none" } },
+      // Cut to one line while closed; opening it shows the whole name.
+      "&[open] [data-title]": { whiteSpace: "normal" },
+      "&[open] [data-chevron]": { transform: "rotate(180deg)" },
+    })}
+  >
+    <summary
+      class={css({
+        display: "flex",
+        alignItems: "center",
+        gap: 3,
+        minH: "44px",
+        py: 2.5,
+        lineHeight: "1.5",
+        listStyle: "none",
+        cursor: "pointer",
+        color: "text.muted",
+        transition: "color 0.15s ease",
+        _hover: { color: "text.primary" },
+        _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px", borderRadius: "sm" },
+        "&::-webkit-details-marker": { display: "none" },
+      })}
+    >
+      <span
+        class={css({
+          flexShrink: 0,
+          fontWeight: "medium",
+          color: "text.primary",
+          fontVariantNumeric: "tabular-nums",
+        })}
+      >
+        {`${dict.series.part} ${part.number} ${dict.series.of} ${series.parts.length}`}
+      </span>
+      <span data-title class={css({ flex: 1, minWidth: 0, truncate: true })}>{series.title}</span>
+      <!-- lucide `chevron-down` -->
+      <svg
+        data-chevron
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        class={css({
+          flexShrink: 0,
+          transition: "transform 0.2s cubic-bezier(0.23, 1, 0.32, 1)",
+          _motionReduce: { transition: "none" },
+        })}
+      >
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+    </summary>
+    <div class={css({ pb: 3 })}>
+      <SeriesParts parts={series.parts} current={part.number} dict={dict} />
+      <a
+        href={series.href}
+        class={css({
+          display: "inline-block",
+          // On the titles' edge: the number column plus its gap.
+          ml: 8,
+          py: 2.5,
+          color: "text.muted",
+          textDecoration: "underline",
+          textDecorationColor: "border.underline",
+          textUnderlineOffset: "3px",
+          _hover: { color: "text.primary", textDecorationColor: "border.underlineHover" },
+          _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px", borderRadius: "sm" },
+        })}
+      >
+        {dict.series.overview}
+      </a>
+    </div>
+  </details>
+</nav>

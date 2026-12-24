@@ -9,8 +9,11 @@ import Markdown from "../../ui/components/markdown.astro";
 import BackToTop from "../../ui/components/back-to-top.astro";
 import { readingTimeMinutes } from "../../utils/helpers.ts";
 import { postAlternates } from "../../utils/content.ts";
+import { seriesForPost } from "../../utils/series.ts";
 import { SITE } from "../../consts.ts";
 import { css } from "../../../styled-system/css";
+import SeriesNext from "./_components/series-next.astro";
+import SeriesOutline from "./_components/series-outline.astro";
 import DraftBadge from "./_components/draft-badge.astro";
 import type { WritingDictionary } from "../../i18n/writing/types.ts";
 
@@ -24,7 +27,9 @@ interface Props {
 const { post, indexHref, dict } = Astro.props;
 const locale = post.data.locale;
 
-const alternates = postAlternates(await getCollection("writing"), post);
+const posts = await getCollection("writing");
+const alternates = postAlternates(posts, post);
+const position = seriesForPost(await getCollection("series"), posts, post);
 
 // `BlogPosting` rather than the broader `Article`: every entry in this
 // collection is a dated post on a personal site, which is what the narrower
@@ -42,6 +47,14 @@ const jsonLd = {
     name: SITE.NAME,
     url: new URL("/about/", Astro.site).href,
   },
+  ...(position && {
+    position: position.part.number,
+    isPartOf: {
+      "@type": "CreativeWorkSeries",
+      name: position.series.title,
+      url: new URL(`${position.series.href}/`, Astro.site).href,
+    },
+  }),
 };
 ---
 
@@ -118,10 +131,28 @@ const jsonLd = {
       >
         {post.data.title}
       </h1>
+      {
+        /* The question this part answers: what the reader is here to find out. */
+        position && (
+          <p
+            class={`animate ${css({ pt: 2, fontSize: "lg", lineHeight: "1.6", textWrap: "pretty", color: "text.secondary" })}`}
+          >
+            {position.part.question}
+          </p>
+        )
+      }
     </div>
+    {
+      position && (
+        <div class={`animate prose-column ${css({ mb: 10 })}`}>
+          <SeriesOutline position={position} dict={dict} />
+        </div>
+      )
+    }
     <article>
       <Markdown body={post.body} class="prose prose-longform" locale={locale} toc />
     </article>
+    {position && <SeriesNext position={position} dict={dict} />}
     <BackToTop locale={locale} />
   </Container>
 </MainLayout>

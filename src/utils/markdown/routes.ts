@@ -1,3 +1,4 @@
+import { INDEX_SEGMENTS } from "../writing-kinds.ts";
 import { localizedPath, stripLocale } from "../i18n-routes.ts";
 
 /**
@@ -14,9 +15,9 @@ import { localizedPath, stripLocale } from "../i18n-routes.ts";
  */
 const MARKDOWN_PATHS = new Set(["/about", "/work", "/reading", "/ai", "/colophon"]);
 
-/** Every article has one; the index at `/writing` is a listing, not a document. */
+/** Every article and every series has one; `/writing` and the filtered indexes under it are listings, not documents. */
 function isArticle(path: string): boolean {
-  return path.startsWith("/writing/");
+  return path.startsWith("/writing/") && !INDEX_SEGMENTS.has(path.slice("/writing/".length));
 }
 
 /** The `.md` address of a page, or `undefined` when it has none. */

@@ -11,9 +11,23 @@ interface Option {
 interface Props {
   label: string;
   options: Option[];
+  /** The index of series. Set apart, because it lists series rather than narrowing the posts. */
+  series?: Option;
 }
 
-const { label, options } = Astro.props;
+const { label, options, series } = Astro.props;
+const entries = series ? [...options, series] : options;
+
+// Leave the divider and its spacing out when Series may wrap onto its own line.
+const seriesStyle = css({
+  "@media (min-width: 25rem)": {
+    display: "flex",
+    alignItems: "center",
+    ml: 1,
+    gap: 2,
+    _before: { content: "''", width: "1px", height: 4, bg: "border.subtle" },
+  },
+});
 
 /*
   Links, not buttons: each option is its own static page, so the filter needs
@@ -28,10 +42,10 @@ const { label, options } = Astro.props;
 ---
 
 <nav aria-label={label} transition:name="writing-kind-filter">
-  <ul class={css({ display: "flex", flexWrap: "wrap", gap: 1, ml: -3 })}>
+  <ul class={css({ display: "flex", flexWrap: "wrap", columnGap: 1, rowGap: 3, mx: { base: -1.5, sm: -3 } })}>
     {
-      options.map((option) => (
-        <li>
+      entries.map((option) => (
+        <li class={option === series ? seriesStyle : undefined}>
           <a
             href={option.href}
             aria-current={option.current ? "page" : undefined}
@@ -41,7 +55,7 @@ const { label, options } = Astro.props;
               alignItems: "center",
               gap: 1.5,
               h: 8,
-              px: 3,
+              px: { base: 1.5, sm: 3 },
               borderRadius: "full",
               border: "1px solid transparent",
               fontSize: "sm",

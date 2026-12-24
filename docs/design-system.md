@@ -500,6 +500,18 @@ Neither lists a way back up: `Back to top` is a plain `#main` fragment link that
 
 Both read one tracker, `trackReadingPosition` in `src/utils/toc.ts`: the active section is the last heading above a reading line 120px down, which clears the `scroll-margin-top: 5rem` every prose heading carries. The two queries are duplicated as literals because Panda extracts styles statically — change one and change the other.
 
+### Series
+
+An article in a series adds three things to the post layout, all on the reading measure and none of them a card:
+
+| Where           | Part                   | Behaviour                                                                                            |
+| :-------------- | :--------------------- | :--------------------------------------------------------------------------------------------------- |
+| Under the title | The part's question    | `lg`, `text.secondary`                                                                               |
+| Before the text | `series-outline.astro` | "Part 1 of 3" and the series name between two hairlines; a native `details`, closed, opens the list  |
+| After the text  | `series-next.astro`    | The next part and its question; a planned part is not a link; the last part leads back to the series |
+
+`series-parts.astro` is the one list, compact in the outline and with questions on the series page. The current part is marked by `aria-current`, weight and a `text.accent` number.
+
 ### Footnotes
 
 `comark/plugins/footnotes` collects `[^ref]` markers into a labelled section at the end of the document. Three things about it are worth remembering.

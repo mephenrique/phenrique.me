@@ -136,6 +136,36 @@ const projects = defineCollection({
   }),
 });
 
+/**
+ * An ordered set of articles, one file per locale. The series owns the order and
+ * the question each part answers; the articles carry no trace of it — see
+ * `src/utils/series.ts`.
+ */
+const series = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.md", base: "./src/content/series" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    /** Translated, and unique across locales: the loader uses it as the entry id. */
+    slug: z.string(),
+    locale: z.enum(["en", "pt"]),
+    /** Shared by the files of one series, one per locale. */
+    translationKey: z.string(),
+    parts: z
+      .array(
+        z.object({
+          /** `translationKey` of the article. Unset while the part is only planned. */
+          post: z.string().optional(),
+          /** Needed only until the article exists; its own title wins from then on. */
+          title: z.string().optional(),
+          /** The one question this part answers. */
+          question: z.string(),
+        }),
+      )
+      .min(1),
+  }),
+});
+
 const linkbioPages = defineCollection({
   loader: glob({ pattern: "**/[^_]*.yaml", base: "./src/content/linkbio" }),
   schema: z.object({
@@ -241,6 +271,7 @@ const readingPages = defineCollection({
 
 export const collections = {
   writing,
+  series,
   workExperience,
   projects,
   linkbioPages,

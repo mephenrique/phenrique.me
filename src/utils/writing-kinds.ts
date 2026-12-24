@@ -21,10 +21,14 @@ export const KIND_SEGMENTS: Record<WritingKind, string> = {
   note: "notes",
 };
 
-const RESERVED = new Set(Object.values(KIND_SEGMENTS));
+/** The index of series, beside the kinds' pages but not one of them: it lists series, not posts. */
+export const SERIES_SEGMENT = "series";
+
+/** Every index page under `/writing`, as a segment. */
+export const INDEX_SEGMENTS: ReadonlySet<string> = new Set([...Object.values(KIND_SEGMENTS), SERIES_SEGMENT]);
 
 export function assertSlugIsFree(slug: string): void {
-  if (RESERVED.has(slug)) {
+  if (INDEX_SEGMENTS.has(slug)) {
     throw new Error(`A post's slug "${slug}" collides with the /writing/${slug} index page. Rename the post's slug.`);
   }
 }

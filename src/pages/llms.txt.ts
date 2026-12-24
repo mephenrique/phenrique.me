@@ -1,8 +1,9 @@
-import { getCollection, getEntry } from "astro:content";
+import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 import type { APIRoute } from "astro";
 
 import { FEED, SITE } from "../consts.ts";
 import { listedPosts } from "../utils/content.ts";
+import { seriesForLocale, seriesPath } from "../utils/series.ts";
 import type { Locale } from "../utils/i18n-routes.ts";
 
 /**
@@ -112,13 +113,21 @@ function articlesFor(posts: Awaited<ReturnType<typeof getCollection<"writing">>>
   }));
 }
 
+function seriesFor(entries: CollectionEntry<"series">[], locale: Locale): Link[] {
+  return seriesForLocale(entries, locale).map((entry) => ({
+    title: `${entry.data.title} (${locale === "pt" ? "Série" : "Series"})`,
+    path: seriesPath(entry),
+    description: entry.data.description,
+  }));
+}
+
 export const GET: APIRoute = async () => {
-  const posts = await getCollection("writing");
+  const [posts, series] = await Promise.all([getCollection("writing"), getCollection("series")]);
 
   const sections = [
     section("Pages", await pagesFor("en")),
-    section("Writing", articlesFor(posts, "en")),
-    section("Português", [...(await pagesFor("pt")), ...articlesFor(posts, "pt")]),
+    section("Writing", [...seriesFor(series, "en"), ...articlesFor(posts, "en")]),
+    section("Português", [...(await pagesFor("pt")), ...seriesFor(series, "pt"), ...articlesFor(posts, "pt")]),
     // Not a `.md` twin of a page, so it is listed by its own address.
     `## Reference\n\n- [Design system](${absolute("/design.md")}): The colour, type and prose system this site is built on.`,
   ];

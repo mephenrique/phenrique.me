@@ -27,6 +27,36 @@ export interface WritingDictionary {
       empty: string;
     }
   >;
+  /** Copy for articles that belong to a series, and for the series page. */
+  series: {
+    label: string;
+    /** Link to the index of series, and its `<title>` prefix. */
+    plural: string;
+    /** Meta description of the index of series. */
+    description: string;
+    /** Heading of the index of series when there are none. */
+    empty: string;
+    /** Label on the link back to the index of series. */
+    "back-to-index": string;
+    /** "Part 1 of 3" is assembled from `part` and `of`. */
+    part: string;
+    of: string;
+    /** Unit after the number of parts: "3 parts". */
+    parts: string;
+    /** Heading of the list of parts, and accessible name of the article's outline. */
+    "reading-order": string;
+    /** Link from an article to the series page. */
+    overview: string;
+    /** Marks a part that has no article yet. */
+    planned: string;
+    /** Accessible name of the navigation at the end of an article. */
+    continue: string;
+    next: string;
+    /** Replaces `next` when the next part is only planned. */
+    "coming-next": string;
+    /** Replaces `next` on the last part, above a link to the series. */
+    end: string;
+  };
   /** Shown in place of the index when no post has been published yet. */
   "empty-state": {
     title: string;

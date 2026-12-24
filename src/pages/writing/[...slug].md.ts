@@ -4,6 +4,7 @@ import type { APIRoute } from "astro";
 import enProse from "../../i18n/prose/en.ts";
 import { postAlternates, routablePosts } from "../../utils/content.ts";
 import { markdownResponse } from "../../utils/markdown/page.ts";
+import { seriesForPost } from "../../utils/series.ts";
 
 /**
  * `/writing/<slug>.md`. Paths come from `routablePosts`, the same list the HTML
@@ -11,18 +12,19 @@ import { markdownResponse } from "../../utils/markdown/page.ts";
  * not also have.
  */
 export async function getStaticPaths() {
-  const posts = await getCollection("writing");
+  const [posts, series] = await Promise.all([getCollection("writing"), getCollection("series")]);
 
   return routablePosts(posts, "en").map((post) => ({
     params: { slug: post.data.slug },
-    props: { post, alternates: postAlternates(posts, post) },
+    props: { post, alternates: postAlternates(posts, post), position: seriesForPost(series, posts, post) },
   }));
 }
 
 export const GET: APIRoute = ({ props }) => {
-  const { post, alternates } = props as {
+  const { post, alternates, position } = props as {
     post: CollectionEntry<"writing">;
     alternates: ReturnType<typeof postAlternates>;
+    position: ReturnType<typeof seriesForPost>;
   };
 
   return markdownResponse(
@@ -34,6 +36,11 @@ export const GET: APIRoute = ({ props }) => {
       date: post.data.date,
       kind: post.data.kind,
       draft: post.data.draft,
+      series: position && {
+        title: position.series.title,
+        path: position.series.href,
+        part: position.part.number,
+      },
       alternates,
     },
     post.body ?? "",

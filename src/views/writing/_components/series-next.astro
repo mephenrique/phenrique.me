@@ -1,0 +1,92 @@
+---
+import { css } from "../../../../styled-system/css";
+import type { WritingDictionary } from "../../../i18n/writing/types.ts";
+import type { SeriesPosition } from "../../../utils/series.ts";
+
+interface Props {
+  position: SeriesPosition;
+  dict: WritingDictionary;
+}
+
+const { position, dict } = Astro.props;
+const { series, part } = position;
+
+/*
+  The end of an article is the one place a series should speak up, and it says
+  one thing: what to read next. After the last part that is the series itself.
+*/
+const next = series.parts.find((p) => p.number === part.number + 1);
+const target = next
+  ? {
+      label: next.href ? dict.series.next : dict.series["coming-next"],
+      title: next.title,
+      detail: next.question,
+      href: next.href,
+    }
+  : { label: dict.series.end, title: series.title, detail: undefined, href: series.href };
+
+const Block = target.href ? "a" : "div";
+---
+
+<nav aria-label={dict.series.continue} class={`prose-column ${css({ mt: 16 })}`}>
+  <Block
+    href={target.href}
+    class={`group ${css({
+      display: "block",
+      py: 4,
+      px: { base: 3, md: 4 },
+      mx: { base: -3, md: -4 },
+      borderRadius: "2xl",
+      textDecoration: "none",
+      "&[href]": {
+        transition: "background-color 0.15s ease",
+        _motionReduce: { transition: "none" },
+        _hover: { bg: "bg.hover" },
+        _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px" },
+      },
+    })}`}
+  >
+    <span class={css({ display: "block", fontSize: "sm", color: "text.muted" })}>{target.label}</span>
+    <span
+      class={`fraunces-font ${css({
+        display: "block",
+        mt: 1.5,
+        fontSize: "2xl",
+        fontWeight: "semibold",
+        lineHeight: "1.25",
+        letterSpacing: "-0.015em",
+        textWrap: "balance",
+        // A planned part steps back: it is news, not somewhere to go.
+        color: target.href ? "text.primary" : "text.secondary",
+      })}`}
+    >
+      {target.title}
+      {
+        target.href && (
+          <span
+            aria-hidden="true"
+            class={css({
+              display: "inline-block",
+              ml: "0.3em",
+              fontFamily: "var(--font-geist)",
+              fontWeight: "normal",
+              color: "text.muted",
+              transition: "transform 0.2s ease-out",
+              _groupHover: { transform: "translateX(3px)" },
+              _motionReduce: { transition: "none", _groupHover: { transform: "none" } },
+            })}
+          >
+            →
+          </span>
+        )
+      }
+    </span>
+    {
+      target.detail && (
+        <span class={css({ display: "block", mt: 2, lineHeight: "1.6", textWrap: "pretty", color: "text.secondary" })}>
+          {target.detail}
+        </span>
+      )
+    }
+  </Block>
+</nav>

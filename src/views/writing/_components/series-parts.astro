@@ -1,0 +1,90 @@
+---
+import { css } from "../../../../styled-system/css";
+import type { WritingDictionary } from "../../../i18n/writing/types.ts";
+import type { SeriesPart } from "../../../utils/series.ts";
+import DraftBadge from "./draft-badge.astro";
+
+interface Props {
+  parts: SeriesPart[];
+  dict: WritingDictionary;
+  /** Number of the part being read, marked in the list. */
+  current?: number;
+  /** Shows each part's question under its title. The series page does; the article's outline does not. */
+  detailed?: boolean;
+}
+
+const { parts, dict, current, detailed = false } = Astro.props;
+
+const row = css.raw({
+  display: "grid",
+  gridTemplateColumns: "1.25rem minmax(0, 1fr) auto",
+  columnGap: 3,
+  alignItems: "baseline",
+  // Hanging hover, as on the post cards: the numbers stay on the text's edge.
+  px: 3,
+  mx: -3,
+  borderRadius: "xl",
+  lineHeight: "1.5",
+  textDecoration: "none",
+});
+
+const compact = css.raw({ py: 2.5, fontSize: "sm" });
+const roomy = css.raw({ py: 4, fontSize: "md" });
+
+const link = css.raw({
+  transition: "background-color 0.15s ease",
+  _motionReduce: { transition: "none" },
+  _hover: { bg: "bg.hover" },
+  _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "-2px" },
+});
+---
+
+{/* `role` restores the list semantics Safari drops when the markers are hidden. */}
+<ol role="list" class={css({ listStyle: "none" })}>
+  {
+    parts.map((part) => {
+      const isCurrent = part.number === current;
+      // The current part is a link too: `aria-current` says where the reader is.
+      const Row = part.href ? "a" : "div";
+
+      return (
+        <li>
+          <Row
+            href={part.href}
+            aria-current={isCurrent ? "page" : undefined}
+            class={css(row, detailed ? roomy : compact, part.href ? link : {})}
+          >
+            <span
+              class={css(
+                { fontVariantNumeric: "tabular-nums", color: "text.muted" },
+                isCurrent ? { color: "text.accent", fontWeight: "medium" } : {},
+              )}
+            >
+              {part.number}
+            </span>
+            <span class={css({ minWidth: 0 })}>
+              <span
+                class={css(
+                  { display: "block", color: "text.secondary", textWrap: "pretty" },
+                  detailed || isCurrent ? { color: "text.primary", fontWeight: "medium" } : {},
+                  part.href ? {} : { color: "text.muted" },
+                )}
+              >
+                {part.title}
+              </span>
+            </span>
+            {!part.href && <span class={css({ fontSize: "xs", color: "text.muted" })}>{dict.series.planned}</span>}
+            {part.draft && <DraftBadge label={dict["draft-label"]} />}
+            {detailed && (
+              <span
+                class={css({ gridColumn: "2 / -1", mt: 1, fontSize: "sm", color: "text.muted", textWrap: "pretty" })}
+              >
+                {part.question}
+              </span>
+            )}
+          </Row>
+        </li>
+      );
+    })
+  }
+</ol>
