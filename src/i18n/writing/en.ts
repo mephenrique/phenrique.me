@@ -1,6 +1,12 @@
 import type { WritingDictionary } from "./types";
 
 const en: WritingDictionary = {
+  topics: {
+    title: "Topics",
+    description: "Browse articles and notes by topic.",
+    back: "Back to topics",
+    about: "articles and notes.",
+  },
   "page-title": "Writing",
   "page-description": "Articles and notes on topics I am passionate about.",
   "back-to-index": "Back to blog",

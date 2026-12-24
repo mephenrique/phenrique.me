@@ -58,12 +58,28 @@ const aiPages = defineCollection({
   schema: longformPage,
 });
 
+// Topic IDs are YAML filenames shared across locales. `topicsOf` in `src/utils/topics.ts` checks references.
+const topicLabel = z.object({
+  title: z.string().trim().min(1),
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+});
+const topics = defineCollection({
+  loader: glob({ pattern: "*.yaml", base: "./src/content/topics" }),
+  schema: z.object({ en: topicLabel, pt: topicLabel }),
+});
+const topicIds = z
+  .array(z.string())
+  .max(3)
+  .refine((ids) => new Set(ids).size === ids.length, "Duplicate topic")
+  .default([]);
+
 const writing = defineCollection({
   loader: glob({ pattern: "**/[^_]*.md", base: "./src/content/writing" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
     slug: z.string(),
+    topics: topicIds,
     locale: z.enum(["en", "pt"]),
     date: z.coerce.date(),
     draft: z.boolean().optional(),
@@ -272,6 +288,7 @@ const readingPages = defineCollection({
 export const collections = {
   writing,
   series,
+  topics,
   workExperience,
   projects,
   linkbioPages,

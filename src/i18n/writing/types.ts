@@ -2,6 +2,14 @@ import type { WritingKind } from "../../utils/writing-kinds.ts";
 
 export interface WritingDictionary {
   "page-title": string;
+  topics: {
+    title: string;
+    description: string;
+    /** Label on the link back to the list of topics. */
+    back: string;
+    /** Meta description of one topic, after its name: "Faith: articles and notes." */
+    about: string;
+  };
   /** Meta description for the article index. */
   "page-description": string;
   /** Label on the link back to the article index, shown above a post. */

@@ -1,7 +1,7 @@
 /**
  * Editorial tints — see docs/design-system.md § tint.*
  *
- * Six hues for classifying *content* (book genres, writing tags, work chips),
+ * Six hues for classifying *content* (book genres, work chips),
  * never for UI chrome. Each hue is a matched `surface`/`text` pair; the two are
  * always used together.
  */

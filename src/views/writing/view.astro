@@ -1,15 +1,17 @@
 ---
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
 
 import MainLayout from "../../layouts/main-layout.astro";
 import Container from "../../ui/components/container.astro";
 import { vstack } from "../../../styled-system/patterns";
 import { css, cx } from "../../../styled-system/css";
+import { postCardFor, seriesCard } from "../../utils/writing-cards.ts";
 import PostCard from "./_components/post-card.astro";
 import EmptyState from "./_components/empty-state.astro";
 import KindFilter from "./_components/kind-filter.astro";
 import { listedPosts } from "../../utils/content";
-import { resolveSeries, seriesForLocale, seriesForPost } from "../../utils/series.ts";
+import { resolveSeries, seriesForLocale } from "../../utils/series.ts";
+import { topicPages } from "../../utils/topics.ts";
 import { localizedPath, type Locale } from "../../utils/i18n-routes.ts";
 import { KIND_SEGMENTS, SERIES_SEGMENT, WRITING_KINDS, type WritingKind } from "../../utils/writing-kinds.ts";
 import type { WritingDictionary } from "../../i18n/writing/types.ts";
@@ -25,30 +27,17 @@ interface Props {
 const { dict, kind, listSeries } = Astro.props;
 const locale = (Astro.currentLocale ?? "en") as Locale;
 
-const dateFormatter = new Intl.DateTimeFormat(locale, {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  // Dates are authored as plain YAML days and parsed as UTC midnight; formatting
-  // in the build machine's zone would render the previous day west of Greenwich.
-  timeZone: "UTC",
-});
-
 const collection = await getCollection("writing");
 const series = await getCollection("series");
 const localSeries = seriesForLocale(series, locale).map((entry) => resolveSeries(entry, collection));
 const allPosts = listedPosts(collection, locale);
 
-/** What follows a post's date: "Note" in the unfiltered index, "Part 1 of 3" in a series. */
-function labelsFor(post: CollectionEntry<"writing">): string[] {
-  const labels = !kind && post.data.kind === "note" ? [dict.kinds.note.singular] : [];
-  const position = seriesForPost(series, collection, post);
-  if (position === undefined) return labels;
-
-  return [...labels, `${dict.series.part} ${position.part.number} ${dict.series.of} ${position.series.parts.length}`];
-}
-
 const posts = kind ? allPosts.filter((post) => post.data.kind === kind) : allPosts;
+
+const cards = listSeries
+  ? localSeries.map((item) => seriesCard(item, dict))
+  : posts.map(postCardFor(collection, series, locale, dict, !kind));
+const hasTopics = (await topicPages(locale, dict)).length > 0;
 
 const counts = Object.fromEntries(
   WRITING_KINDS.map((k) => [k, allPosts.filter((post) => post.data.kind === k).length]),
@@ -95,17 +84,39 @@ const description = section ? section.description : dict["page-description"];
 <MainLayout title={title} description={description} lang={locale}>
   <Container>
     <div class={vstack({ mt: 32, alignItems: "stretch", gap: 6 })}>
-      <h1
-        transition:name="writing-title"
-        class={"fraunces-font " +
-          css({
-            fontSize: "4xl",
-            fontWeight: "semibold",
-            color: "text.primary",
-          })}
-      >
-        {dict["page-title"]}
-      </h1>
+      <div class={css({ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 })}>
+        <h1
+          transition:name="writing-title"
+          class={"fraunces-font " +
+            css({
+              fontSize: "4xl",
+              fontWeight: "semibold",
+              color: "text.primary",
+            })}
+        >
+          {dict["page-title"]}
+        </h1>
+        {
+          hasTopics && (
+            <a
+              href={localizedPath("/writing/topics", locale)}
+              class={css({
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 1.5,
+                minH: 11,
+                fontSize: "sm",
+                color: "text.muted",
+                _hover: { color: "text.primary" },
+                _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px" },
+              })}
+            >
+              {dict.topics.title}
+              <span aria-hidden="true">→</span>
+            </a>
+          )
+        }
+      </div>
       {
         showFilter && (
           <KindFilter label={dict["filter-label"]} options={filterOptions} series={seriesOption || undefined} />
@@ -113,7 +124,7 @@ const description = section ? section.description : dict["page-description"];
       }
     </div>
     {
-      (listSeries ? localSeries : posts).length === 0 ? (
+      cards.length === 0 ? (
         <div class={css({ mt: 8, mb: 20 })}>
           <EmptyState
             title={section ? section.empty : dict["empty-state"].title}
@@ -122,30 +133,11 @@ const description = section ? section.description : dict["page-description"];
         </div>
       ) : (
         <ul class={cx(vstack({ mb: 20, alignItems: "stretch", gap: 1 }), showFilter ? css({ mt: 4 }) : css({ mt: 8 }))}>
-          {listSeries
-            ? localSeries.map((item) => (
-                <li>
-                  <PostCard
-                    href={item.href}
-                    title={item.title}
-                    labels={[`${item.parts.length} ${dict.series.parts}`]}
-                    description={item.description}
-                  />
-                </li>
-              ))
-            : posts.map((post) => (
-                <li>
-                  <PostCard
-                    href={localizedPath(`/writing/${post.data.slug}`, post.data.locale)}
-                    title={post.data.title}
-                    draftLabel={post.data.draft ? dict["draft-label"] : undefined}
-                    labels={labelsFor(post)}
-                    date={dateFormatter.format(post.data.date)}
-                    dateTime={post.data.date.toISOString()}
-                    description={post.data.description}
-                  />
-                </li>
-              ))}
+          {cards.map((card) => (
+            <li>
+              <PostCard {...card} />
+            </li>
+          ))}
         </ul>
       )
     }

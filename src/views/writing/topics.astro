@@ -1,0 +1,83 @@
+---
+import MainLayout from "../../layouts/main-layout.astro";
+import Container from "../../ui/components/container.astro";
+import BackToPrev from "../../ui/components/back-to-prev.astro";
+import PostCard from "./_components/post-card.astro";
+import { css } from "../../../styled-system/css";
+import { localizedPath, type Locale } from "../../utils/i18n-routes.ts";
+import { topicPages, type TopicPage } from "../../utils/topics.ts";
+import type { WritingDictionary } from "../../i18n/writing/types.ts";
+
+interface Props {
+  locale: Locale;
+  dict: WritingDictionary;
+  topic?: TopicPage;
+}
+const { locale, dict, topic } = Astro.props;
+const title = topic?.title ?? dict.topics.title;
+const back = topic ? "/writing/topics" : "/writing";
+const topics = topic ? [] : await topicPages(locale, dict);
+---
+
+<MainLayout
+  title={`${title} · ${dict["page-title"]}`}
+  description={topic?.description ?? dict.topics.description}
+  lang={locale}
+  alternates={topic?.alternates}
+>
+  <Container styles={css.raw({ py: { base: 24, sm: 32 } })}>
+    <BackToPrev href={localizedPath(back, locale)} label={topic ? dict.topics.back : dict["back-to-index"]} />
+    <h1
+      class={`fraunces-font ${css({ mt: 10, fontSize: "4xl", fontWeight: "semibold", color: "text.primary", lineHeight: 1.2, textWrap: "balance" })}`}
+    >
+      {title}
+    </h1>
+    {
+      topic ? (
+        <ul class={css({ mt: 8, display: "flex", flexDirection: "column", gap: 1 })}>
+          {topic.cards.map((card) => (
+            <li>
+              <PostCard {...card} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul class={css({ mt: 8 })}>
+          {topics.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class={css({
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "baseline",
+                  gap: 4,
+                  py: 3,
+                  px: 3,
+                  mx: -3,
+                  borderRadius: "2xl",
+                  color: "text.primary",
+                  fontWeight: "medium",
+                  _hover: { bg: "bg.hover" },
+                  _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px" },
+                })}
+              >
+                {item.title}
+                <span
+                  class={css({
+                    fontSize: "sm",
+                    fontWeight: "normal",
+                    color: "text.muted",
+                    fontVariantNumeric: "tabular-nums",
+                  })}
+                >
+                  {item.cards.length}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </Container>
+</MainLayout>

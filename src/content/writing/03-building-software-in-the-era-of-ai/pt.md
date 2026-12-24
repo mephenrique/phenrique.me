@@ -3,6 +3,7 @@ title: "Construindo software na era da IA"
 description: "Uma reflexão pessoal sobre identidade profissional, aprendizado e desenvolvimento de software na era dos agentes de IA."
 slug: "construindo-software-na-era-da-ia"
 translationKey: "building-software-in-the-era-of-ai"
+topics: [artificial-intelligence, software-engineering]
 locale: "pt"
 date: "2026-11-07"
 kind: "article"

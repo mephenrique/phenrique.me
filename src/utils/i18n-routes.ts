@@ -23,7 +23,19 @@ export type Alternates = Partial<Record<Locale, string>>;
  * absent — it is English-only — and so is `/linkbio`, which does not use the
  * main layout.
  */
-const TRANSLATED_PATHS = new Set(["/", "/about", "/ai", "/colophon", "/reading", "/work", "/writing", "/writing/articles", "/writing/notes", "/writing/series"]);
+const TRANSLATED_PATHS = new Set([
+  "/",
+  "/about",
+  "/ai",
+  "/colophon",
+  "/reading",
+  "/work",
+  "/writing",
+  "/writing/articles",
+  "/writing/notes",
+  "/writing/series",
+  "/writing/topics",
+]);
 
 function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);

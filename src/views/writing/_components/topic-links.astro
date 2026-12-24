@@ -1,0 +1,50 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { css } from "../../../../styled-system/css";
+import { topicLinks } from "../../../utils/topics.ts";
+
+interface Props {
+  post: CollectionEntry<"writing">;
+  label: string;
+}
+const { post, label } = Astro.props;
+const topics = await topicLinks(post);
+---
+
+{
+  topics.length > 0 && (
+    <nav
+      aria-label={label}
+      class={`prose-column ${css({ mt: 10, display: "flex", alignItems: "baseline", gap: 4, fontSize: "sm", color: "text.muted" })}`}
+    >
+      <span>{label}</span>
+      <ul class={css({ display: "flex", flexWrap: "wrap", columnGap: 3 })}>
+        {topics.map(({ title, href }, i) => (
+          <li class={css({ display: "flex", alignItems: "center", gap: 3 })}>
+            <a
+              href={href}
+              class={css({
+                display: "inline-flex",
+                alignItems: "center",
+                minH: 11,
+                color: "text.secondary",
+                textDecoration: "underline",
+                textDecorationColor: "border.underline",
+                textUnderlineOffset: "4px",
+                _hover: { color: "text.primary", textDecorationColor: "currentColor" },
+                _focusVisible: { outline: "2px solid token(colors.border.focus)", outlineOffset: "2px" },
+              })}
+            >
+              {title}
+            </a>
+            {i < topics.length - 1 && (
+              <span aria-hidden="true" class={css({ display: { base: "none", sm: "inline" } })}>
+                ·
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

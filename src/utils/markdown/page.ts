@@ -31,6 +31,8 @@ export interface MarkdownPage {
   draft?: boolean;
   /** `article` or `note`, for writing entries. */
   kind?: string;
+  /** Names of the topics an article is about. */
+  topics?: string[];
   /** The series an article belongs to, and its place in it. */
   series?: { title: string; path: string; part: number };
   /** Every locale's address for the page, as used for `hreflang`. */
@@ -60,6 +62,11 @@ function frontmatter(page: MarkdownPage): string {
 
   if (page.kind !== undefined) lines.push(`kind: ${page.kind}`);
   if (page.draft === true) lines.push("draft: true");
+
+  if (page.topics?.length) {
+    lines.push("topics:");
+    for (const topic of page.topics) lines.push(`  - ${yamlValue(topic)}`);
+  }
 
   if (page.series !== undefined) {
     lines.push(

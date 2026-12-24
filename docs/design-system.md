@@ -101,7 +101,7 @@ Use `text.accent` for links and `border.focus` for keyboard focus. Both resolve 
 
 ### Editorial tints
 
-Six hues for classifying **content** — book genres, writing tags, work chips. Never for UI chrome, never for state.
+Six hues for classifying **content** — book genres, work chips. Never for UI chrome, never for state.
 
 Four steps each. `100`/`900` are surfaces (light/dark); `600`/`400` are the text that sits on them. Every pair clears 4.5:1.
 
@@ -511,6 +511,10 @@ An article in a series adds three things to the post layout, all on the reading 
 | After the text  | `series-next.astro`    | The next part and its question; a planned part is not a link; the last part leads back to the series |
 
 `series-parts.astro` is the one list, compact in the outline and with questions on the series page. The current part is marked by `aria-current`, weight and a `text.accent` number.
+
+### Topics
+
+Topics close an article as a line of underlined text links (`topic-links.astro`), before the next part of a series. They are not tinted badges: `ochre` is the Draft badge's own colour, and a row of hues would compete with the title. Rows in the writing list do not show them.
 
 ### Footnotes
 

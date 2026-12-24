@@ -25,10 +25,10 @@ export const KIND_SEGMENTS: Record<WritingKind, string> = {
 export const SERIES_SEGMENT = "series";
 
 /** Every index page under `/writing`, as a segment. */
-export const INDEX_SEGMENTS: ReadonlySet<string> = new Set([...Object.values(KIND_SEGMENTS), SERIES_SEGMENT]);
+export const INDEX_SEGMENTS: ReadonlySet<string> = new Set([...Object.values(KIND_SEGMENTS), SERIES_SEGMENT, "topics"]);
 
 export function assertSlugIsFree(slug: string): void {
-  if (INDEX_SEGMENTS.has(slug)) {
+  if (INDEX_SEGMENTS.has(slug) || slug.startsWith("topics/")) {
     throw new Error(`A post's slug "${slug}" collides with the /writing/${slug} index page. Rename the post's slug.`);
   }
 }

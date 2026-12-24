@@ -1,3 +1,4 @@
+import { topicTitles } from "../../utils/topics.ts";
 import { type CollectionEntry, getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 
@@ -20,7 +21,7 @@ export async function getStaticPaths() {
   }));
 }
 
-export const GET: APIRoute = ({ props }) => {
+export const GET: APIRoute = async ({ props }) => {
   const { post, alternates, position } = props as {
     post: CollectionEntry<"writing">;
     alternates: ReturnType<typeof postAlternates>;
@@ -35,6 +36,7 @@ export const GET: APIRoute = ({ props }) => {
       locale: "en",
       date: post.data.date,
       kind: post.data.kind,
+      topics: await topicTitles(post),
       draft: post.data.draft,
       series: position && {
         title: position.series.title,

@@ -1,6 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
 
+import TopicLinks from "./_components/topic-links.astro";
 import MainLayout from "../../layouts/main-layout.astro";
 import Container from "../../ui/components/container.astro";
 import FormattedDate from "../../ui/components/formatted-date.astro";
@@ -152,6 +153,7 @@ const jsonLd = {
     <article>
       <Markdown body={post.body} class="prose prose-longform" locale={locale} toc />
     </article>
+    <TopicLinks post={post} label={dict.topics.title} />
     {position && <SeriesNext position={position} dict={dict} />}
     <BackToTop locale={locale} />
   </Container>

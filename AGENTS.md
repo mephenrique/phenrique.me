@@ -85,6 +85,7 @@ Rules worth knowing before writing styles:
 - **Collections:**
     - `writing`: Articles with `title`, `description`, `date`, `draft`. Drafts are public: they are listed, routed and built like any post, and carry an amber Draft badge (`status.pending`) so readers know they are not final.
     - `series`: Ordered sets of articles, one file per locale. The series file owns the reading order and each part's `question`; a part points at its article by `translationKey` (`post`), and articles carry no series field. A part with only a `title` is planned: it is listed, not linked, until its post exists. Pages live at `/writing/series/<slug>`, listed at `/writing/series`, which the writing filter links to after a divider; lookups go through `src/utils/series.ts`. Slugs must differ between locales, because the loader uses `slug` as the entry id.
+    - `topics`: The fixed vocabulary of subjects, one YAML file per topic holding both languages' title and slug; the filename is the id. A post lists up to three in `topics`, and an unknown id fails the build. A topic is linked and gets a page (`/writing/topics/<slug>`) only once two posts in that language share it. Series carry none, because their parts do. Lookups go through `src/utils/topics.ts`.
     - `projects`: Portfolio items with `demoURL`, `repoURL`.
     - `work`: Work page data (highlights, stack, education, languages).
     - `workExperience`: Professional experience roles.
@@ -92,7 +93,7 @@ Rules worth knowing before writing styles:
 
 ### Agent-readable pages (`.md` endpoints)
 
-The document pages — `/about`, `/work`, `/reading`, `/ai`, `/colophon`, every article and every series, in both locales — each have a plain-Markdown twin at their own address plus `.md`: `/work` and `/work.md`. `/llms.txt` indexes them. The listing pages (`/` and `/writing`) have none; the index already enumerates what they would link to.
+The document pages — `/about`, `/work`, `/reading`, `/ai`, `/colophon`, every article and every series, in both locales — each have a plain-Markdown twin at their own address plus `.md`: `/work` and `/work.md`. `/llms.txt` indexes them. The listing pages (`/`, `/writing` and the indexes under it, including topics) have none; the index already enumerates what they would link to.
 
 - **`markdownPath` in `src/utils/markdown/routes.ts` is the registry.** It is the single answer to "does this page have a twin", read by both `head.astro` (which emits `<link rel="alternate" type="text/markdown">`) and the build. A new `.md` endpoint that is not listed there ships a Markdown version nothing links to and no crawler finds. Articles are matched by their `/writing/` prefix; every other path is listed explicitly, for the same reason as `TRANSLATED_PATHS`.
 - **Add the page to `/llms.txt` too** (`src/pages/llms.txt.ts`). It is generated from the collections, so articles appear on their own, but a new static page needs a line in `pagesFor`.

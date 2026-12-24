@@ -15,9 +15,11 @@ import { localizedPath, stripLocale } from "../i18n-routes.ts";
  */
 const MARKDOWN_PATHS = new Set(["/about", "/work", "/reading", "/ai", "/colophon"]);
 
-/** Every article and every series has one; `/writing` and the filtered indexes under it are listings, not documents. */
+/** Every article and every series has one; `/writing`, its filtered indexes and the topic pages are listings, not documents. */
 function isArticle(path: string): boolean {
-  return path.startsWith("/writing/") && !INDEX_SEGMENTS.has(path.slice("/writing/".length));
+  if (!path.startsWith("/writing/") || path.startsWith("/writing/topics/")) return false;
+
+  return !INDEX_SEGMENTS.has(path.slice("/writing/".length));
 }
 
 /** The `.md` address of a page, or `undefined` when it has none. */
