@@ -66,11 +66,12 @@ languages:
     level: "Iniciante"
 ---
 
-Sou um engenheiro de software orientado a produto, com :yoe anos de experiência construindo para a web. Transformo fluxos operacionais manuais e desorganizados em produtos de software sob medida e refinados que as pessoas usam para tornar seu trabalho mais rápido, fácil e confiável.
+Sou um engenheiro de software orientado a produto, com :yoe anos de experiência construindo para a web. Pego problemas complexos e pouco definidos e os transformo em produtos, interfaces e ferramentas que tornam o trabalho das pessoas mais rápido, fácil e confiável.
 
-::callout{type="note" title="Onde rendo melhor"}
+::callout{type="note" title="Onde encaixo melhor"}
 Rendo melhor em times pequenos e equipes altamente colaborativas que têm autonomia e ownership sobre o que constroem. Os papéis em que mais me encaixo:
 
 - **Engenharia de Produto:** Founding Engineer, Senior Product Engineer, Forward Deployed Engineer, AI Product Engineer, levando problemas de negócio pouco definidos da descoberta e modelagem de domínio até a produção.
-- **Engenharia de Frontend:** Vagas de frontend centradas em design systems, fluxos complexos, performance em tempo real e acessibilidade, com espaço para atuar em toda a stack quando o produto pedir.
+- **Engenharia de Frontend:** Vagas de frontend centradas em design systems, fluxos complexos, performance em tempo real, arquitetura de componentes, com espaço para atuar em toda a stack quando o produto pedir.
+- **Developer Experience e Tooling:** DX Engineer, Tooling / SDK Engineer, vagas de Developer Tools / Platform, construindo e mantendo bibliotecas open-source, SDKs e ferramentas com APIs ergonômicas e contratos claros.
 ::

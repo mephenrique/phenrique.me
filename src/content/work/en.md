@@ -66,11 +66,12 @@ languages:
     level: "Beginner"
 ---
 
-I'm a product-minded software engineer with :yoe years of experience building for the web. I take messy, manual operational workflows and turn them into tailored, polished software products people can use to make their work faster, easier, and more reliable.
+I'm a product-minded software engineer with :yoe years of experience building for the web. I take complex, under-defined problems and turn them into thoughtful products, interfaces, and tools that make people's work faster, easier, and more reliable.
 
-::callout{type="note" title="Where I do my best work"}
-I do my best work on small teams and highly collaborative teams that have autonomy and ownership over what they build. The roles that fit me best:
+::callout{type="note" title="Where I fit best"}
+I do my best work on small, highly collaborative teams that have autonomy and ownership over what they build. The roles that fit me best:
 
 - **Product Engineering:** Founding Engineer, Senior Product Engineer, Forward Deployed Engineer, AI Product Engineer, taking unclear business problems from discovery and domain modelling to production.
-- **Frontend Engineering:** Frontend roles centred on design systems, complex workflows, real-time performance and accessibility, with room to work across the stack when the product needs it.
+- **Frontend Engineering:** Frontend roles centred on design systems, complex workflows, real-time performance, component architecture, with room to work across the stack when the product needs it.
+- **Developer Experience & Tooling:** DX Engineer, Tooling / SDK Engineer, Developer Tools / Platform roles, building and maintaining open-source libraries, SDKs and tools with ergonomic APIs and clear contracts.
 ::
