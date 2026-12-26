@@ -154,6 +154,9 @@ function assertFootnotesResolved(nodes: Node[]): void {
   }
 }
 
+/** Named slots each component reads. Comark parses `#name` into a `template` child. */
+const COMPONENT_SLOTS: Record<string, string[]> = { tweet: ["original"] };
+
 /**
  * Fails the build on a `::component` that nothing renders.
  *
@@ -163,12 +166,18 @@ function assertFootnotesResolved(nodes: Node[]): void {
  * that has quietly lost its box, with nothing in the build log. Checking the
  * tree against the registry turns that into a build failure instead.
  */
-function assertKnownComponents(nodes: Node[]): void {
+function assertKnownComponents(nodes: Node[], parent = ""): void {
   for (const node of nodes) {
     if (!isElement(node)) continue;
 
     const tag = node[0];
-    if (!HTML_TAGS.has(tag) && !PROSE_COMPONENT_TAGS.has(tag)) {
+    // A slot nothing reads would drop its content from the page without a trace.
+    if (tag === "template") {
+      const name = String(node[1].name);
+      if (!COMPONENT_SLOTS[parent]?.includes(name)) {
+        throw new Error(`[comark] Unknown slot "#${name}" in Markdown content.`);
+      }
+    } else if (!HTML_TAGS.has(tag) && !PROSE_COMPONENT_TAGS.has(tag)) {
       const known = [...PROSE_COMPONENT_TAGS].sort().join(", ");
       throw new Error(
         `[comark] Unknown component "::${tag}" in Markdown content. ` +
@@ -177,7 +186,7 @@ function assertKnownComponents(nodes: Node[]): void {
       );
     }
 
-    assertKnownComponents(childrenOf(node));
+    assertKnownComponents(childrenOf(node), tag);
   }
 }
 

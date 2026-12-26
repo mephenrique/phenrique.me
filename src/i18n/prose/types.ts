@@ -18,6 +18,11 @@ export interface ProseDictionary {
   "callout-note": string;
   "callout-warning": string;
   "callout-insight": string;
+  /** `::tweet`: what its body was translated from, and the original's disclosure. */
+  "tweet-translated-from-en": string;
+  "tweet-translated-from-pt": string;
+  "tweet-show-original": string;
+  "tweet-hide-original": string;
   /** Label introducing an `::aside` block. */
   "aside-label": string;
   /** Label for the link under the prose that returns to the top of the page. */

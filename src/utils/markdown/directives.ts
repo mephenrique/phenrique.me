@@ -95,6 +95,20 @@ function tweetHeader(attributes: Attributes): string | undefined {
   return date === undefined ? identity : `${identity} · ${date}`;
 }
 
+/** The `#original` slot of a translated `::tweet`. */
+const ORIGINAL_SLOT = /^#original[ \t]*$/m;
+
+function tweet(attributes: Attributes, body: string, dictionary: ProseDictionary): string {
+  const [shown, original] = body.split(ORIGINAL_SLOT).map((part) => part.trim());
+  const source = attribution(undefined, attributes.href);
+
+  if (original === undefined) return blockquote(tweetHeader(attributes), shown, source);
+
+  const key = attributes.translatedFrom === "en" ? "tweet-translated-from-en" : "tweet-translated-from-pt";
+
+  return blockquote(tweetHeader(attributes), shown, `*${dictionary[key]}:*`, original, source);
+}
+
 function figure(attributes: Attributes): string {
   const { src = "", alt = "", caption } = attributes;
   const image = `![${alt}](${src})`;
@@ -111,7 +125,7 @@ function render(tag: string, attributes: Attributes, body: string, dictionary: P
     case "quote":
       return blockquote(body, attribution(attributes.source, attributes.href));
     case "tweet":
-      return blockquote(tweetHeader(attributes), body, attribution(undefined, attributes.href));
+      return tweet(attributes, body, dictionary);
     case "figure":
       return figure(attributes);
     default:

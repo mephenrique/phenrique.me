@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { css } from "../../../../styled-system/css";
+import type { ProseDictionary } from "../../../i18n/prose/types.ts";
 
 /**
  * `::tweet{author="Mark Chen" href="https://x.com/markchen90/status/…"}`
@@ -10,6 +11,10 @@ import { css } from "../../../../styled-system/css";
  * `avatar` should point at an image under `public/`. It is optional: when it is
  * absent, the card uses the author's initial and makes no third-party request.
  * A referenced post is another `::tweet`, nested with Comark's `:::` syntax.
+ *
+ * A translated post sets `translatedFrom="pt"` and puts the author's own words
+ * in an `#original` slot after the translation. The card says it is translated
+ * and keeps the original behind a native disclosure, so it needs no JavaScript.
  */
 
 const cardStyles = css({
@@ -131,6 +136,38 @@ const bodyStyles = css({
   },
 });
 
+const translationStyles = css({
+  mt: "0.35em",
+  fontSize: "0.8125rem",
+  "& summary": {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: "0.4em",
+    minHeight: "2.75rem",
+    color: "text.muted",
+    cursor: "pointer",
+    listStyle: "none",
+  },
+  "& summary::-webkit-details-marker": { display: "none" },
+  "& summary:focus-visible": {
+    outline: "2px solid token(colors.border.focus)",
+    outlineOffset: "2px",
+  },
+  "& [data-tweet-toggle]": { color: "text.accent" },
+  "& [data-when-open], &[open] [data-when-closed]": { display: "none" },
+  "&[open] [data-when-open]": { display: "inline" },
+});
+
+const originalStyles = css({
+  pl: "0.85em",
+  borderLeft: "2px solid",
+  borderColor: "border.subtle",
+  fontSize: "0.9375rem",
+  overflowWrap: "anywhere",
+  "& > :first-child": { mt: 0 },
+});
+
 const footerStyles = css({
   display: "block",
   mt: "0.85em",
@@ -158,7 +195,31 @@ interface Props {
   avatar?: string;
   /** Human-readable publication date, for example `Mar 11, 2025`. */
   date?: string;
+  /** Language the post was written in, when `children` is a translation of it. */
+  translatedFrom?: string;
+  /** The `#original` slot: the post in the author's own words. */
+  slotOriginal?: ReactNode;
   children?: ReactNode;
+}
+
+const TRANSLATED_FROM = {
+  en: "tweet-translated-from-en",
+  pt: "tweet-translated-from-pt",
+} as const;
+
+function translationLabelFor(
+  translatedFrom: string | undefined,
+  original: ReactNode,
+  dictionary: ProseDictionary,
+): string | undefined {
+  if (translatedFrom === undefined && original === undefined) return undefined;
+  if (translatedFrom === undefined || original === undefined) {
+    throw new Error("[prose] ::tweet needs both translatedFrom and an #original slot, or neither.");
+  }
+  if (!Object.hasOwn(TRANSLATED_FROM, translatedFrom)) {
+    throw new Error(`[prose] ::tweet cannot be translated from "${translatedFrom}".`);
+  }
+  return dictionary[TRANSLATED_FROM[translatedFrom as keyof typeof TRANSLATED_FROM]];
 }
 
 function assertXHref(href: string): void {
@@ -187,13 +248,24 @@ function displayHandleFor(handle: string | undefined, href: string): string {
   return `@${normalized}`;
 }
 
-export default function Tweet({ author, handle, href, avatar, date, children }: Props) {
+function Tweet({
+  author,
+  handle,
+  href,
+  avatar,
+  date,
+  translatedFrom,
+  slotOriginal,
+  children,
+  dictionary,
+}: Props & { dictionary: ProseDictionary }) {
   if (author === undefined || href === undefined) {
     throw new Error("[prose] ::tweet requires author and href attributes.");
   }
   assertXHref(href);
 
   const displayHandle = displayHandleFor(handle, href);
+  const translationLabel = translationLabelFor(translatedFrom, slotOriginal, dictionary);
   const initial = author.trim().charAt(0).toLocaleUpperCase() || "X";
 
   return (
@@ -235,6 +307,21 @@ export default function Tweet({ author, handle, href, avatar, date, children }: 
       <div className={bodyStyles} data-tweet-body>
         {children}
       </div>
+      {translationLabel !== undefined && (
+        <details className={translationStyles}>
+          <summary>
+            <span>{translationLabel}</span>
+            <span aria-hidden="true">·</span>
+            <span data-tweet-toggle>
+              <span data-when-closed>{dictionary["tweet-show-original"]}</span>
+              <span data-when-open>{dictionary["tweet-hide-original"]}</span>
+            </span>
+          </summary>
+          <div className={originalStyles} lang={translatedFrom}>
+            {slotOriginal}
+          </div>
+        </details>
+      )}
       {date !== undefined && (
         <a className={footerStyles} href={href} target="_blank" rel="noopener noreferrer">
           {date}
@@ -242,4 +329,10 @@ export default function Tweet({ author, handle, href, avatar, date, children }: 
       )}
     </article>
   );
+}
+
+export function createTweet(dictionary: ProseDictionary) {
+  return function ProseTweet(props: Props) {
+    return <Tweet {...props} dictionary={dictionary} />;
+  };
 }
