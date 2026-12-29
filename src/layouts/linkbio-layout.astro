@@ -111,6 +111,8 @@ const defaultFavicon = blobBase ? `${blobBase}/me.website.webp` : "/images/me.we
          controls over the ink canvas. */
       :root {
         color-scheme: dark;
+        /* The fixed backdrop would stop short of a reserved gutter. */
+        scrollbar-gutter: auto;
       }
 
       body {

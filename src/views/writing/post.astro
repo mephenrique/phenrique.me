@@ -82,21 +82,21 @@ const jsonLd = {
       <BackToPrev href={indexHref} label={dict["back-to-index"]} />
     </div>
     <div class={`prose-column ${css({ "& > * + *": { mt: 2 }, my: 10 })}`}>
-      <div class={`animate ${css({ display: "flex", alignItems: "center", gap: 1.5, color: "text.muted" })}`}>
-        <div class={css({ fontSize: "sm" })}>
-          <FormattedDate date={post.data.date} />
-        </div>
+      <div class={`animate ${css({ display: "flex", alignItems: "center", gap: 1.5, fontSize: "sm", color: "text.muted" })}`}>
+        <FormattedDate date={post.data.date} />
         {
           post.data.kind === "note" && (
             <>
-              &bull; <div class={css({ fontSize: "sm" })}>{dict.kinds.note.singular}</div>
+              <span aria-hidden="true">·</span>
+              <span>{dict.kinds.note.singular}</span>
             </>
           )
         }
         {
           post.data.draft && (
             <>
-              &bull; <DraftBadge label={dict["draft-label"]} />
+              <span aria-hidden="true">·</span>
+              <DraftBadge label={dict["draft-label"]} />
             </>
           )
         }
@@ -104,10 +104,10 @@ const jsonLd = {
           /* A note is read in under a minute by definition; "1 min read" says nothing. */
           post.data.kind !== "note" && (
             <>
-              &bull;
-              <div class={css({ fontSize: "sm" })}>
+              <span aria-hidden="true">·</span>
+              <span>
                 {readingTimeMinutes(post.body ?? "")}&nbsp;{dict["reading-time"]}
-              </div>
+              </span>
             </>
           )
         }

@@ -9,7 +9,7 @@ const pt: WritingDictionary = {
   },
   "page-title": "Escrita",
   "page-description": "Artigos e notas sobre temas pelos quais sou apaixonado.",
-  "back-to-index": "Voltar ao blog",
+  "back-to-index": "Voltar para Escrita",
   "draft-label": "Rascunho",
   "filter-label": "Filtrar por tipo",
   "filter-all": "Tudo",

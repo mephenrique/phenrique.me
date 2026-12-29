@@ -6,7 +6,7 @@ const en: NotFoundDictionary = {
   code: "404",
   title: "This page went missing",
   description:
-    "The address is either wrong or the page has moved since you last saw it. Nothing here is lost — it is just not at this URL.",
+    "The address is either wrong or the page has moved since you last saw it. Nothing here is lost. It is just not at this URL.",
   "home-label": "Back home",
   "writing-label": "Read something instead",
 };

@@ -58,6 +58,7 @@ const { href, title, date, dateTime, description, draftLabel, labels = [] } = As
   <span
     class={css({
       display: { base: "block", sm: "flex" },
+      gap: 1.5,
       minWidth: 0,
       fontSize: "sm",
       lineHeight: "1.5",
@@ -69,23 +70,31 @@ const { href, title, date, dateTime, description, draftLabel, labels = [] } = As
         The status follows the date, never leads it: in front, it pushed every
         draft's date out of line with the others; after the title, it wrapped
         onto a line of its own whenever the title filled the row. Here it reads
-        like the article header's own "date • Draft • 5 min read".
+        like the article header's own "date · Draft · 5 min read". Each separator is
+        its own flex item, so one gap spaces them all.
       */
     }
     <span class={css({ display: "flex", alignItems: "center", gap: 1.5, flexShrink: 0 })}>
       {date && <time datetime={dateTime}>{date}</time>}
       {
         labels.map((label, index) => (
-          <span>
-            {(date || index > 0) && <span aria-hidden="true">·&nbsp;</span>}
-            {label}
-          </span>
+          <>
+            {(date || index > 0) && <span aria-hidden="true">·</span>}
+            <span>{label}</span>
+          </>
         ))
       }
-      {draftLabel && <DraftBadge label={draftLabel} />}
+      {
+        draftLabel && (
+          <>
+            {(date || labels.length > 0) && <span aria-hidden="true">·</span>}
+            <DraftBadge label={draftLabel} />
+          </>
+        )
+      }
     </span>
     <span aria-hidden="true" class={css({ display: { base: "none", sm: "inline" }, flexShrink: 0 })}>
-      &nbsp;·&nbsp;
+      ·
     </span>
     <span
       class={css({

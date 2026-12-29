@@ -387,8 +387,6 @@ export default defineConfig({
             // Matches the dark theme focus ring on this always-dark page.
             focus: { value: "{colors.cobalt.400}" },
             separator: { value: "#3F3F46" },
-            headingFrom: { value: "#F5F5F5" },
-            headingTo: { value: "#999999" },
           },
         },
 

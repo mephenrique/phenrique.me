@@ -38,7 +38,8 @@ const { groups } = Astro.props;
         {/*
           One text run rather than a row of chips: seven groups of chips is a
           field of boxes, and none of these values is a link or a filter. The
-          separator is a real character in the flow so the line wraps like prose.
+          separator is a real character in the flow so the line wraps like prose;
+          the no-break space keeps it from starting a line.
         */}
         <dd
           class={css({
@@ -48,7 +49,7 @@ const { groups } = Astro.props;
             color: "text.secondary",
           })}
         >
-          {group.items.join(" · ")}
+          {group.items.join("\u00a0· ")}
         </dd>
       </>
     ))

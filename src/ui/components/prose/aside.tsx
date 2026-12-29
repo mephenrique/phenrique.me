@@ -22,10 +22,8 @@ const asideStyles = css({
 const labelStyles = css({
   display: "block",
   mb: "0.35em",
-  fontSize: "0.75rem",
+  fontSize: "0.875rem",
   fontWeight: 600,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase",
   color: "text.faint",
 });
 

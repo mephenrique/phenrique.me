@@ -31,10 +31,8 @@ const surfaces: Record<CalloutType, string> = {
 const labelBase = {
   display: "block",
   mb: "0.4em",
-  fontSize: "0.75rem",
+  fontSize: "0.875rem",
   fontWeight: 600,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase",
 } as const;
 
 const labels: Record<CalloutType, string> = {

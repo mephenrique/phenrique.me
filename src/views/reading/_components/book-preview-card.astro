@@ -20,6 +20,7 @@ const { title, genres, authors, coverUrl, progress, summary, lastUpdate, lastUpd
 const bookProgress = progress ?? 0;
 ---
 
+{/* Static card: no hover state, because nothing here is clickable. */}
 <div
   class={`book-card ${flex({
     borderRadius: "1.25rem",
@@ -27,8 +28,6 @@ const bookProgress = progress ?? 0;
     bgColor: "bg.raised",
     border: "1px solid",
     borderColor: "border.subtle",
-    transition: "background-color 0.2s ease",
-    _hover: { bgColor: "bg.raisedHover" },
   })}`}
 >
   <Image

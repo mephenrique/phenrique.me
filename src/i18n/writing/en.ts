@@ -9,7 +9,7 @@ const en: WritingDictionary = {
   },
   "page-title": "Writing",
   "page-description": "Articles and notes on topics I am passionate about.",
-  "back-to-index": "Back to blog",
+  "back-to-index": "Back to writing",
   "draft-label": "Draft",
   "filter-label": "Filter by type",
   "filter-all": "All",

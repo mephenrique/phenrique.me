@@ -46,6 +46,9 @@ body {
    keyboard navigation retain their normal semantics. */
 html {
   scroll-behavior: smooth;
+  /* Keeps the column in place between pages that scroll and pages that don't,
+     where scrollbars take up width. */
+  scrollbar-gutter: stable;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -549,11 +552,10 @@ html {
     /* Apparatus, not display: this label stays in the interface face. */
     font-family: inherit;
     font-variation-settings: normal;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--colors-text-faint);
+    letter-spacing: normal;
+    color: var(--colors-text-muted);
   }
 
   .prose ol.footnotes-list {

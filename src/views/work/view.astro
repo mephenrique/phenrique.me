@@ -149,7 +149,7 @@ const sectionGap = css.raw({ mt: { base: 14, md: 16 } });
       <ul class={css(cardGrid)}>
         {
           page.data.highlights.map((highlight) => (
-            <HighlightCard icon={highlight.icon} title={highlight.title} description={highlight.description} />
+            <HighlightCard title={highlight.title} description={highlight.description} />
           ))
         }
       </ul>
