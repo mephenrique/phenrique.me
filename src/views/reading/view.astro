@@ -169,7 +169,16 @@ const finishedBooks = Astro.props.allBooks
         {Astro.props.dict["more-reads"]}
       </h2>
       <ul class={vstack({ mt: 8, mb: 20, alignItems: "stretch", gap: { base: 6, lg: 1 } })}>
-        {finishedBooks.map((book) => <BookItem title={book.title} authors={book.authors} rating={book.rating ?? 0} />)}
+        {
+          finishedBooks.map((book) => (
+            <BookItem
+              title={book.title}
+              authors={book.authors}
+              rating={book.rating}
+              ratingLabel={Astro.props.dict.rating.replace("{rating}", String(book.rating))}
+            />
+          ))
+        }
       </ul>
     </div>
   </Container>

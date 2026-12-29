@@ -9,4 +9,6 @@ export interface ReadingDictionary {
     "last-update": string;
   };
   "more-reads": string;
+  /** Read out in place of the star icons; `{rating}` is the number of filled stars. */
+  rating: string;
 }

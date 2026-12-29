@@ -11,6 +11,7 @@ const pt: ReadingDictionary = {
     "last-update": "Última atualização",
   },
   "more-reads": "Mais leituras",
+  rating: "Nota {rating} de 5",
 };
 
 export default pt;

@@ -11,6 +11,7 @@ const en: ReadingDictionary = {
     "last-update": "Last updated",
   },
   "more-reads": "More reads",
+  rating: "Rated {rating} out of 5",
 };
 
 export default en;
