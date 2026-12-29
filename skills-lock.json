@@ -1,24 +1,25 @@
 {
-  "version": 1,
   "skills": {
     "comark": {
+      "computedHash": "ad70bb2de20cfe3ddc87e8a2eed9ae3761e894e627f9561198585cb9c82ec119",
       "source": "comark.dev",
-      "sourceUrl": "https://comark.dev",
       "sourceType": "well-known",
-      "computedHash": "3dbb37fd278fb3ab7d9c8c5c82caed3d2dc6cc9c658068d784d838d7537fd1d6",
+      "sourceUrl": "https://comark.dev",
       "wellKnownDigest": "sha256:8e5d39f593a29c99cb0b974077eeeb108662e2787dedaca50415b89d90cba86d"
     },
     "emil-design-eng": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "8c563f971b37710a80a95b88d5f2ea6758b3ec4b66ec15f5bb41850830e8f5ed",
       "skillPath": "skills/emil-design-eng/SKILL.md",
-      "computedHash": "51f2537e04d15911b41d78e2de24c36a0e26d41beae15e82a954fe5496a5eda9"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "modern-web-guidance": {
-      "source": "GoogleChrome/modern-web-guidance",
-      "sourceType": "github",
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "computedHash": "da9b9c833351f0575ca7482f3c8decc8e24b02b76dea71f138738283c701b4c5"
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
